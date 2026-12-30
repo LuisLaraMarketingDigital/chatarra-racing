@@ -48,10 +48,12 @@ const pagoDe = (o, c) => { const n = o.rq.filter(r => cumple(c, r)).length / o.r
 /* ---------- graneros ---------- */
 const DUENO = ['El tío Genaro', 'La Remedios', 'Un nieto que vende la finca', 'El cura de Villalobar', 'Los de la vaquería', 'Un notario jubilado'];
 function nuevoGranero() {
-  const r = azar(), T = J.tope; let m, est; const an0 = ANTIG.filter(m => COCHES[m].g <= Math.max(1, T)), fal = an0.filter(m => !J.alb[m]); if (r < .42) { m = uno(fal.length && azar() < .7 ? fal : an0); est = uno(['parado', 'parado', 'incompleto']); } else if (r < .42 + T * .03) { m = uno(LEGS.filter(m => COCHES[m].g <= Math.max(1, T))); est = 'parado'; } else if (r < .70) { m = uno(NORMALES.filter(m => COCHES[m].g === Math.min(3, T + 1))); est = uno(['incompleto', 'parado']); } else if (r < .90) { m = uno(NORMALES.filter(m => COCHES[m].g === T)); est = uno(['incompleto', 'parado', 'donante']); } else { m = uno(NORMALES.filter(m => COCHES[m].g === T)); est = 'carcasa'; }
+  const r = azar(), T = J.tope; let m, est; const an0 = ANTIG.filter(m => COCHES[m].g <= Math.max(1, T)), fal = an0.filter(m => !J.alb[m]), de = g => NORMALES.filter(m => COCHES[m].g === g);
+  // Casi siempre es un coche corriente. Uno de cada seis, más o menos, es de los que solo viven en graneros
+  if (r < .17) { m = uno(fal.length && azar() < .7 ? fal : an0); est = uno(['parado', 'incompleto', 'donante']); } else if (r < .21) { m = uno(LEGS.filter(m => COCHES[m].g <= Math.max(1, T))); est = 'parado'; } else if (r < .33) { m = uno(de(Math.min(3, T + 1))); est = uno(['incompleto', 'parado']); } else if (r < .84) { m = uno(de(azar() < .6 ? T : Math.floor(azar() * (T + 1)))); est = uno(['incompleto', 'parado', 'donante']); } else { m = uno(de(T)); est = 'carcasa'; }
   const c = nuevoCoche(m, est), C = COCHES[m]; c.ox = Math.round(38 + azar() * 45); if (!c.p.ruedas) c.p.ruedas = { v: 30, rota: true, vista: true }; const an = Math.min(2024, C.a + 4 + Math.floor(azar() * 14)), L = FORMAS[m].L;
-  const h = [`«Lo metieron ahí en ${an} y no ha vuelto a ver el sol»`, C.cv > 210 ? '«Cuando lo arrancaban, las gallinas no ponían en una semana»' : C.cv > 105 ? '«Corría lo suyo. Mi hermano llegó a la capital en una hora»' : '«Correr, no corría. Pero a misa llegaba»', L > 4.4 ? '«Largo es un rato. Hubo que mover el tractor»' : L < 3.75 ? '«Es menudito. Lo entramos entre dos»' : '«De tamaño, ni grande ni chico»'];
-  return { c, k: uno(DUENO), p: Math.max(300, redondo(tasa(c) * (.32 + azar() * .75), 50)), h, ve: 0 };
+  const h = [C.cv > 210 ? '«Cuando lo arrancaban, las gallinas no ponían en una semana»' : C.cv > 105 ? '«Corría lo suyo. Mi hermano llegó a la capital en una hora»' : '«Correr, no corría. Pero a misa llegaba»', L > 4.4 ? '«Largo es un rato. Hubo que mover el tractor»' : L < 3.75 ? '«Es menudito. Lo entramos entre dos»' : '«De tamaño, ni grande ni chico»', `«Lo metieron ahí en ${an} y no ha vuelto a ver el sol»`];
+  return { c, k: uno(DUENO), p: Math.max(300, redondo(tasa(c) * (.5 + azar() * .85), 50)), h, ve: 0 };
 }
 let GX = null;
 function vGranero() {
