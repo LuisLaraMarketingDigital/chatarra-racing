@@ -59,7 +59,7 @@ const MEJORAS = {
   peso: { n: 'Aligerar', d: '9 % menos de peso, pero vale menos', p: 260, kg: .09, niv: 0 },
   turbo: { n: 'Turbo', d: '+30 % de potencia. Se calienta más', p: 1500, cv: .3, calor: .5, niv: 2 }
 };
-const GARAJES = [{ n: 'Cochera', plazas: 2, piezas: 8 }, { n: 'Garaje doble', plazas: 4, piezas: 14, p: 4000, fama: 12 }, { n: 'Taller de barrio', plazas: 7, piezas: 24, p: 15000, fama: 35 }, { n: 'Taller grande', plazas: 12, piezas: 40, p: 45000, fama: 100 }, { n: 'Nave', plazas: 30, piezas: 70, p: 120000, fama: 180 }];
+const GARAJES = [{ n: 'Cochera', plazas: 2, piezas: 8 }, { n: 'Garaje doble', plazas: 4, piezas: 14, p: 4000, fama: 10 }, { n: 'Taller de barrio', plazas: 7, piezas: 24, p: 15000, fama: 45 }, { n: 'Taller grande', plazas: 12, piezas: 40, p: 45000, fama: 140 }, { n: 'Nave', plazas: 30, piezas: 70, p: 120000, fama: 280 }];
 const RIVALES = [
   { n: 'Abuelo Paco', c: 's600', cv: 24, kg: 600, hab: .3, ins: 0, pre: 120, fama: 2, col: '#7fa3a6', f: 'Yo con este subí a la sierra con cinco dentro.' },
   { n: 'Chispa', c: 'corsa', cv: 66, kg: 830, hab: .45, ins: 60, pre: 260, fama: 4, col: '#5d6b3a', f: 'El mío falla un poco, pero yo no.' },
@@ -88,6 +88,7 @@ const SINTOMAS = {
   ruedas: [['Se mueve cojeando y se va a un lado.', 'Si cojea a baja velocidad, hay una rueda deformada o deshinchada.'], ['Tiembla todo el volante al empezar a rodar.', 'La vibración al rodar viene de una llanta doblada.']],
   suspension: [['En cada bache rebota tres veces.', 'Un amortiguador bueno frena el rebote al primero.']], escape: [['Suena como una avioneta.', 'Mucho ruido y gases dentro: el escape está roto.']], interior: [['El asiento se cae hacia atrás.', 'Es el anclaje del asiento.']]
 };
+const DECOS = { doble: 'Franjas', banda: 'Banda lateral', techo: 'Techo', bajo: 'Dos tonos', rayo: 'Diagonal' };
 const GUANTERA = [['una multa de 1987 sin pagar', 0], ['un casete de Los Chunguitos', 0], ['un mechero de propaganda y 15 €', 15], ['un mapa de carreteras con Benidorm rodeado', 0], ['una foto de boda. En ella sale este coche', 0], ['un sobre con 60 €', 60], ['las gafas de sol de alguien con mucho estilo', 0], ['un recibo del taller: «no se puede hacer más»', 0]];
 
 /* ---------- coches ---------- */
@@ -100,33 +101,41 @@ function nuevoCoche(m, est) {
   if (est === 'parado' && !MINIMAS.some(p => c.p[p].rota)) c.p[uno(MINIMAS)].rota = true; // si no arranca, por algo será
   return c;
 }
-const vale = p => p && !p.rota, nombre = c => `${COCHES[c.m].m} ${COCHES[c.m].n}`;
+const vale = p => p && !p.rota, modelo = c => `${COCHES[c.m].m} ${COCHES[c.m].n}`, nombre = c => c.ap ? '«' + esc2(c.ap) + '»' : modelo(c);
 const faltan = c => MINIMAS.filter(p => !c.p[p] || c.p[p].rota && c.p[p].vista), ocultas = c => MINIMAS.filter(p => c.p[p]?.rota && !c.p[p].vista);
 const cond = c => LP.reduce((s, p) => s + (vale(c.p[p]) ? c.p[p].v / 100 : c.p[p] ? .1 : 0) * PIEZAS[p].w, 0) / 100;
 const completo = c => LP.reduce((s, p) => s + (c.p[p] ? PIEZAS[p].w : 0), 0) / 100;
-const costeNueva = (c, p) => redondo(PIEZAS[p].p * COCHES[c.m].k), costeUsada = (c, p) => redondo(costeNueva(c, p) * .42), costeReparar = (c, p) => redondo(costeNueva(c, p) * .24);
+const costeNueva = (c, p) => redondo(PIEZAS[p].p * COCHES[c.m].k), costeUsada = (c, p) => redondo(costeNueva(c, p) * .42), costeReparar = (c, p) => redondo((p === 'motor' && c.p?.motor?.o ? MOT(c.p.motor.o).v : costeNueva(c, p)) * .24);
 const costeMejora = (c, m) => redondo(MEJORAS[m].p * (.5 + COCHES[c.m].k * .6)), costePintura = c => redondo(140 * (.5 + COCHES[c.m].k * .6) + c.ox * 1.5);
 const precioDesguace = c => redondo(COCHES[c.m].v * (.035 + .115 * completo(c)) * (1.08 - c.ox / 500));
 // De origen y como nuevo vale más; un coche preparado, no
-const restaurado = c => c.anda && c.ox <= 5 && !c.mej.length && LP.every(p => vale(c.p[p]) && c.p[p].v >= 85);
-function valor(c) { const V = COCHES[c.m].v, ox = 1 - c.ox / 100 * .4; if (!c.anda) return redondo(Math.max(precioDesguace(c) * .85, V * (.03 + .1 * cond(c)) * ox)); return redondo((V * (.13 + .7 * cond(c) ** 1.4) * ox + c.mej.reduce((s, m) => s + (m === 'peso' ? -costeMejora(c, m) * .4 : costeMejora(c, m) * .35), 0)) * (restaurado(c) ? 1.25 : 1)); }
+const restaurado = c => c.anda && c.ox <= 5 && !c.mej.length && !c.deco && LP.every(p => vale(c.p[p]) && c.p[p].v >= 85 && !c.p[p].o && !c.p[p].mod);
+function valor(c) {
+  const C = COCHES[c.m], V = C.v, ox = 1 - c.ox / 100 * .4; if (!c.anda) return redondo(Math.max(precioDesguace(c) * .85, V * (.03 + .1 * cond(c)) * ox));
+  const mej = c.mej.reduce((s, m) => s + (m === 'peso' ? -costeMejora(c, m) * .4 : costeMejora(c, m) * .35), 0) + REFORZABLES.reduce((s, p) => s + (c.p[p]?.ref ? costeRefuerzo(c, p) * .3 : 0), 0), base = V * (.13 + .7 * cond(c) ** 1.4) * ox;
+  if (C.leg) return redondo(base * (.42 + .58 * original(c) ** 1.6) * (restaurado(c) ? 1.35 : 1));
+  return redondo((base + mej + (mezclado(c) ? Math.max(0, MOT(motorId(c)).v - 1400 * C.k * .5) * (.35 + .45 * entre((fiable(c) - 50) / 45, 0, 1)) * c.p.motor.v / 100 : 0)) * (restaurado(c) ? 1.25 : 1));
+}
 const minimoAndar = c => MINIMAS.reduce((s, p) => s + (!c.p[p] ? costeUsada(c, p) : c.p[p].rota && c.p[p].vista ? costeReparar(c, p) : 0), 0);
-const cabe = (pz, c) => { const r = PIEZAS[pz.t].c; return r === 'todos' || (r === 'talla' ? COCHES[pz.m].t === COCHES[c.m].t : pz.m === c.m); };
-const precioPieza = z => redondo(costeNueva({ m: z.m }, z.t) * (z.rota ? .06 : .1 + z.v / 100 * .25), 5);
-// Cinco lotes por camión. Los buenos solo salen con fama
-function camion(fama, primero) {
-  const pos = Object.keys(COCHES).filter(m => COCHES[m].fama <= fama).sort((a, b) => COCHES[b].fama - COCHES[a].fama), l = []; // más de la mitad, de lo último que has desbloqueado
+const cabe = (pz, c) => compat(pz, c).r !== 'no';
+const precioPieza = z => redondo((MOTORES[z.m]?.x ? MOT(z.m).v : costeNueva({ m: z.m }, z.t)) * (z.rota ? .06 : .1 + z.v / 100 * .25), 5);
+const lotePropio = m => { const caro = COCHES[m].v > 12000, r = azar(); return nuevoCoche(m, caro ? (r < .5 ? 'carcasa' : r < .85 ? 'donante' : 'incompleto') : r < .15 ? 'carcasa' : r < .4 ? 'donante' : r < .75 ? 'incompleto' : 'parado'); };
+// Cinco lotes por camión, casi todos de tu gama. Uno puede ser de más categoría: se ve, pero no se vende a cualquiera
+function camion(tope, primero) {
+  const pos = NORMALES.filter(m => COCHES[m].g <= tope), l = [];
   if (primero) { const c = nuevoCoche('golf', 'incompleto'); c.col = '#3f5f73'; c.ox = 62; for (const p of LP) c.p[p] = { v: 45 + Math.round(azar() * 20), rota: false, vista: false }; c.p.ruedas = null; c.p.electricidad = null; c.p.refrigeracion.rota = true; l.push(c); }
-  while (l.length < 5) { const m = uno(azar() < .55 ? pos.slice(0, 6) : pos), caro = COCHES[m].v > 12000, r = azar(); l.push(nuevoCoche(m, caro ? (r < .5 ? 'carcasa' : r < .85 ? 'donante' : 'incompleto') : r < .15 ? 'carcasa' : r < .4 ? 'donante' : r < .75 ? 'incompleto' : 'parado')); }
+  while (l.length < 5) l.push(lotePropio(uno(azar() < .6 ? pos.filter(m => COCHES[m].g === tope) : pos)));
+  if (tope < 3 && (primero || azar() < .8)) l[1 + Math.floor(azar() * 4)] = lotePropio(uno(NORMALES.filter(m => COCHES[m].g === Math.min(3, tope + (azar() < .75 ? 1 : 2)))));
   return l;
 }
 const MIRAR = [['Motor', ['motor', 'refrigeracion'], 74, 44], ['Bajos', ['suspension', 'escape'], 45, 88], ['Frenos', ['frenos', 'ruedas'], 17, 82], ['Interior', ['interior', 'direccion'], 44, 32], ['Cables y cambio', ['electricidad', 'cambio'], 89, 66]];
 const comoEsta = z => !z ? 'no tiene' : z.rota ? 'está para tirar' : z.v > 70 ? 'está muy bien' : z.v > 45 ? 'está aprovechable' : 'está muy gastado';
 
 /* ---------- potencia y carrera ---------- */
+function potencia(c) { const g = c.mej.reduce((s, m) => s + (MEJORAS[m].cv || 0), 0), v = p => vale(c.p[p]) ? c.p[p].v : 0; return Math.max(5, Math.round(MOT(motorId(c)).cv * (.55 + .45 * v('motor') / 100) * (c.p.escape && !c.p.escape.rota ? 1 : .96) * (.94 + .06 * v('refrigeracion') / 100) * (1 + g))); }
 function ficha(c) {
-  const C = COCHES[c.m], g = m => c.mej.includes(m), v = p => vale(c.p[p]) ? c.p[p].v : 0, mas = c.mej.reduce((s, m) => s + (MEJORAS[m].cv || 0), 0);
-  return { cv: Math.max(5, Math.round(C.cv * (.55 + .45 * v('motor') / 100) * (c.p.escape && !c.p.escape.rota ? 1 : .96) * (.94 + .06 * v('refrigeracion') / 100) * (1 + mas))), kg: Math.round(C.kg * (g('peso') ? .91 : 1) - (c.p.interior ? 0 : 45)), mar: C.mar, rl: C.rl, mu: .62 + .22 * v('ruedas') / 100 + (g('gomas') ? .16 : 0) + .05 * v('suspension') / 100, x4: !!C.x4, fr: .55 + .3 * v('frenos') / 100 + .15 * v('ruedas') / 100 + (g('gomas') ? .12 : 0), caja: .6 - .25 * v('cambio') / 100, calor: 1.15 - .4 * v('refrigeracion') / 100 + (g('turbo') ? .5 : 0) };
+  const C = COCHES[c.m], g = m => c.mej.includes(m), v = p => vale(c.p[p]) ? c.p[p].v : 0, mo = MOT(motorId(c)), q = p => calidad(c, p);
+  return { cv: potencia(c), kg: Math.round((C.kg + KGM[mo.z] - KGM[MOT(c.m).z]) * (g('peso') ? .91 : 1) - (c.p.interior ? 0 : 45)), mar: C.mar, rl: mo.rl, mu: .62 + .22 * v('ruedas') / 100 + (g('gomas') ? .16 : 0) + .05 * v('suspension') / 100 + .09 * q('ruedas') + .04 * q('suspension'), x4: !!C.x4, fr: (.55 + .3 * v('frenos') / 100 + .15 * v('ruedas') / 100 + (g('gomas') ? .12 : 0) + .16 * q('frenos')) / (1 + exceso(c, 'frenos') * .6), caja: .6 - .25 * v('cambio') / 100 + Math.min(.4, exceso(c, 'cambio') * .8), calor: (1.15 - .4 * v('refrigeracion') / 100 + (g('turbo') ? .5 : 0)) * (1 + Math.min(1.5, exceso(c, 'refrigeracion') * 1.6)) };
 }
 const curva = r => r <= 0 ? 0 : r > 1 ? .55 : Math.max(.12, Math.sin(Math.min(1, r / .92) * Math.PI / 2) ** 1.35 * (r > .93 ? 1 - (r - .93) * 2.2 : 1)); // r: vueltas entre el máximo
 function motorDe(f) {
@@ -150,13 +159,15 @@ function simula(f, h = 1, hasta = 402) { const s = motorDe(f); let cien = null; 
 const frenada = f => Math.round(27.78 ** 2 / (2 * 9.8 * f.fr) * 1.02);
 
 /* ---------- partida ---------- */
-const VACIA = () => ({ v: 1, din: 3000, fama: 0, xp: 0, gar: 0, coches: [], sel: 0, piezas: [], lotes: null, camiones: 0, gan: [], tot: { ventas: 0, carreras: 0, victorias: 0, arrancados: 0 }, son: true, visto: {} });
+const VACIA = () => ({ v: 1, din: 3000, fama: 0, xp: 0, gar: 0, coches: [], sel: 0, piezas: [], lotes: null, camiones: 0, gan: [], tot: { ventas: 0, carreras: 0, victorias: 0, arrancados: 0, duelos: 0, retados: 0, pujas: 0 }, son: true, visto: {}, tope: 0, sube: 0, retos: [], estante: null, sub: null, sinLeg: 0, duelo: null });
 let J = VACIA();
 const nivel = () => nivelDe(J.xp), garaje = () => GARAJES[J.gar], paga = n => { if (J.din < n) return false; J.din -= n; return true; }, esc2 = t => String(t).replace(/[&<>"']/g, x => '&#' + x.charCodeAt(0) + ';');
 function sana(d) { // deja una partida guardada o pegada en un formato seguro
   const b = VACIA(), n = (v, x, m = 0, M = 1e9) => Number.isFinite(+v) ? entre(+v, m, M) : x; if (!d || typeof d !== 'object') return b;
-  const pz = z => z && typeof z === 'object' ? { v: Math.round(n(z.v, 50, 0, 100)), rota: !!z.rota, vista: !!z.vista } : null;
-  const co = c => c && Object.hasOwn(COCHES, c.m) ? { id: String(c.id).replace(/\W/g, '').slice(0, 16) || id(), m: c.m, col: /^#[0-9a-f]{6}$/i.test(c.col) ? c.col : COCHES[c.m].col[0], ox: Math.round(n(c.ox, 50, 0, 100)), km: n(c.km, 1e5), p: Object.fromEntries(LP.map(p => [p, pz(c.p?.[p])])), mej: [...new Set((Array.isArray(c.mej) ? c.mej : []).filter(m => Object.hasOwn(MEJORAS, m)))], anda: !!c.anda, est: String(c.est || '').slice(0, 12), banco: Array.isArray(c.banco) ? c.banco.slice(0, 2).map(x => ({ cv: n(x?.cv, 0), cien: x?.cien == null ? null : n(x.cien, 0), fr: n(x?.fr, 0) })) : [], pag: n(c.pag, 0), gana: !!c.gana } : null, lc = l => (Array.isArray(l) ? l : []).map(co).filter(Boolean);
+  const pz = z => z && typeof z === 'object' ? { v: Math.round(n(z.v, 50, 0, 100)), rota: !!z.rota, vista: !!z.vista, ...(z.ref ? { ref: 1 } : {}), ...(z.mod ? { mod: 1 } : {}), ...(typeof z.o === 'string' && Object.hasOwn(MOTORES, z.o) ? { o: z.o } : {}) } : null, hex = x => /^#[0-9a-f]{6}$/i.test(x), nm = x => String(x || '').replace(/[<>&"'`]/g, '').slice(0, 18);
+  const co = c => c && Object.hasOwn(COCHES, c.m) ? { id: String(c.id).replace(/\W/g, '').slice(0, 16) || id(), m: c.m, col: /^#[0-9a-f]{6}$/i.test(c.col) ? c.col : COCHES[c.m].col[0], ox: Math.round(n(c.ox, 50, 0, 100)), km: n(c.km, 1e5), p: Object.fromEntries(LP.map(p => [p, pz(c.p?.[p])])), mej: [...new Set((Array.isArray(c.mej) ? c.mej : []).filter(m => Object.hasOwn(MEJORAS, m)))], anda: !!c.anda, est: String(c.est || '').slice(0, 12), banco: Array.isArray(c.banco) ? c.banco.slice(0, 2).map(x => ({ cv: n(x?.cv, 0), cien: x?.cien == null ? null : n(x.cien, 0), fr: n(x?.fr, 0) })) : [], pag: n(c.pag, 0), gana: !!c.gana, ...(c.ap ? { ap: nm(c.ap) } : {}), ...(c.deco && Object.hasOwn(DECOS, c.deco.t) && hex(c.deco.c) ? { deco: { t: c.deco.t, c: c.deco.c } } : {}), ...(c.pres ? { pres: String(c.pres).slice(0, 12) } : {}) } : null, lc = l => (Array.isArray(l) ? l : []).map(co).filter(Boolean);
+  const pzOk = z => z && Object.hasOwn(PIEZAS, z.t) && (Object.hasOwn(COCHES, z.m) || z.t === 'motor' && Object.hasOwn(MOTORES, z.m)), gente = k => Object.hasOwn(GENTE, k), vieja = d.tope === undefined, fv = n(d.fama, 0), tope = vieja ? (fv >= 200 ? 3 : fv >= 98 ? 2 : fv >= 30 ? 1 : 0) : Math.floor(n(d.tope, 0, 0, 3));
+  const su = d.sub && Array.isArray(d.sub.g) && lc(d.sub.l).length === 4 ? { l: lc(d.sub.l), i: Math.floor(n(d.sub.i, 0, 0, 3)), hecho: !!d.sub.hecho, marca: nm(d.sub.marca), g: d.sub.g.filter(x => gente(x?.[0])).slice(0, 4).map(x => [x[0], Math.floor(n(x[1], 1, 0, ANIMO.length - 1))]) } : null, dr = d.duelo?.R, dg = dr && co(dr.g), du = dg && gente(dr.k) && Object.hasOwn(COCHES, dr.c) ? { id: String(d.duelo.id).slice(0, 16), R: { k: dr.k, n: GENTE[dr.k].n, c: dr.c, cv: n(dr.cv, 100, 5, 3000), kg: n(dr.kg, 1000, 300, 3000), hab: n(dr.hab, .8, 0, 1), col: dg.col, g: dg } } : null;
   const gar = Math.floor(n(d.gar, 0, 0, GARAJES.length - 1)), coches = lc(d.coches).slice(0, GARAJES[gar].plazas);
-  return { ...b, din: Math.round(n(d.din, 0)), fama: Math.round(n(d.fama, 0)), xp: Math.round(n(d.xp, 0)), gar, coches, sel: Math.floor(n(d.sel, 0, 0, Math.max(0, coches.length - 1))), piezas: (Array.isArray(d.piezas) ? d.piezas : []).filter(z => z && Object.hasOwn(PIEZAS, z.t) && Object.hasOwn(COCHES, z.m)).slice(0, 70).map(z => ({ t: z.t, m: z.m, ...pz(z) })), lotes: d.lotes ? lc(d.lotes) : null, camiones: n(d.camiones, 0), gan: (Array.isArray(d.gan) ? d.gan : []).filter(i => RIVALES[i]), tot: Object.fromEntries(Object.keys(b.tot).map(k => [k, n(d.tot?.[k], 0)])), son: d.son !== false, visto: Object.fromEntries(Object.keys(d.visto || {}).slice(0, 20).map(k => [k, 1])) };
+  return { ...b, din: Math.round(n(d.din, 0)), fama: Math.round(Math.max(fv, vieja ? GAMAS[tope].f : 0)), tope, sube: Math.floor(n(d.sube, 0, 0, 3)), retos: (Array.isArray(d.retos) ? d.retos : []).filter(i => RETOS[i]), estante: Array.isArray(d.estante) && d.estante.filter(pzOk).length === 4 ? d.estante.map(z => ({ t: z.t, m: z.m, ...pz(z) })) : null, sub: su, sinLeg: n(d.sinLeg, 0, 0, 60), duelo: du && coches.some(c => c.id === du.id) ? du : null, xp: Math.round(n(d.xp, 0)), gar, coches, sel: Math.floor(n(d.sel, 0, 0, Math.max(0, coches.length - 1))), piezas: (Array.isArray(d.piezas) ? d.piezas : []).filter(pzOk).slice(0, 70).map(z => ({ t: z.t, m: z.m, ...pz(z) })), lotes: d.lotes && !(vieja && tope === 0) ? lc(d.lotes) : null, camiones: n(d.camiones, 0), gan: (Array.isArray(d.gan) ? d.gan : []).filter(i => RIVALES[i]), tot: Object.fromEntries(Object.keys(b.tot).map(k => [k, n(d.tot?.[k], 0)])), son: d.son !== false, visto: Object.fromEntries(Object.keys(d.visto || {}).slice(0, 20).map(k => [k, 1])) };
 }
