@@ -5,7 +5,7 @@ const gA = r => (-180 + Math.min(1.05, r) / 1.05 * 180) * Math.PI / 180, gP = (R
 const segundos = t => t.toFixed(2).replace('.', ',') + ' s';
 const humo = x => { const h = document.createElement('i'), k = $('#ky')?.parentNode; if (!k) return; h.className = 'hum'; h.style.left = x + 'px'; k.append(h); setTimeout(() => h.remove(), 900); };
 function corre(c, i) {
-  parar(); const R = i === null ? null : typeof i === 'object' ? i : RIVALES[i], f = ficha(c), s = motorDe(f), rf = R && { ...ficha({ m: R.c, p: Object.fromEntries(LP.map(p => [p, { v: 100 }])), mej: [] }), cv: R.cv, kg: R.kg }, sr = R && motorDe(rf);
+  parar(); const R = i === null ? null : typeof i === 'object' ? i : rivalDe(i), f = ficha(c), s = motorDe(f), rf = R && { ...ficha({ m: R.c, p: Object.fromEntries(LP.map(p => [p, { v: 100 }])), mej: [] }), cv: R.cv, kg: R.kg }, sr = R && motorDe(rf);
   const capa = (n, y, h, im, p, x = '') => `<div class="cap" style="top:${y}px;height:${h}px;bottom:auto"><div id="${n}" style="width:calc(100% + ${p}px);background:${im} 0 0 repeat-x;${x}"></div></div>`;
   const esc = 400;
   $('#esc').innerHTML = `<div class="f d2" style="background:linear-gradient(#070a12,#1c1a22 60%,#2a201b)"></div>${hay3() ? '<div class="f v3c" data-v3c="1"></div>' : ''}<div class="d2" style="position:absolute;left:0;right:0;bottom:0;height:390px"><div class="cap"><div id="l1" class="calle" style="background-image:url(img/e/calle.webp)"></div></div><div class="cap" id="cb" style="opacity:0"><div id="l2" class="calle" style="background-image:url(img/e/calle-b.webp)"></div></div>
