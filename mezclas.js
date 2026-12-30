@@ -156,7 +156,7 @@ const SUBE = [1, 1.28, 1.5, 1.7], tasa = c => c.anda ? tasaB(c) : redondo(tasaB(
 const tasaB = c => { const V = COCHES[c.m].v; return redondo(c.anda ? valor(c) * .92 : Math.max(precioDesguace(c) * 1.1, (V * (COCHES[c.m].leg ? .58 : .43) - minimoAndar(c) - 250) * .56), 10); };
 function loteSubasta(m) { const caro = COCHES[m].v > 12000, r = azar(), c = nuevoCoche(m, r < .3 ? 'donante' : r < .6 ? 'incompleto' : 'parado'); if (r > .82 || COCHES[m].leg && r > .7) { LP.forEach(p => c.p[p] = { v: Math.round(45 + azar() * 35), rota: false, vista: false }); c.anda = true; c.gana = true; c.est = 'anda'; } if (COCHES[m].leg) c.ox = Math.round(25 + azar() * 45); return c; }
 function sesion() {
-  const de = g => NORMALES.filter(m => COCHES[m].g === g), l = [0, 1, 2].map(() => loteSubasta(uno(de(azar() < .62 ? J.tope : Math.floor(azar() * (J.tope + 1)))))); l.splice(1 + Math.floor(azar() * 3), 0, loteSubasta(uno(de(J.tope < 3 ? Math.min(3, J.tope + (azar() < .75 ? 1 : 2)) : 3))));
+  const de = g => NORMALES.filter(m => COCHES[m].g === g), l = [0, 1, 2].map(() => loteSubasta(uno(de(J.tope < 3 && azar() < .62 ? J.tope : Math.floor(azar() * (J.tope + 1)))))); l.splice(1 + Math.floor(azar() * 3), 0, loteSubasta(uno(de(J.tope < 3 ? Math.min(3, J.tope + (azar() < .75 ? 1 : 2)) : Math.floor(azar() * 4)))));
   const leg = J.tope >= 1 && azar() < .08 + J.sinLeg * .025; if (leg) { l[2] = loteSubasta(uno(LEGS.filter(m => COCHES[m].g <= Math.max(1, J.tope)))); J.sinLeg = 0; } else J.sinLeg++;
   const marca = COCHES[uno(l).m].m; J.sub = { l, i: 0, marca, g: barajar(Object.keys(GENTE)).slice(0, 4).map(k => [k, Math.floor(azar() * ANIMO.length)]) }; renueva(azar() < .5); return J.sub;
 }

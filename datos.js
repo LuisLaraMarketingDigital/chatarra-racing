@@ -139,11 +139,13 @@ const minimoAndar = c => MINIMAS.reduce((s, p) => s + (!c.p[p] ? costeUsada(c, p
 const cabe = (pz, c) => compat(pz, c).r !== 'no';
 const precioPieza = z => redondo((MOTORES[z.m]?.x ? MOT(z.m).v : costeNueva({ m: z.m }, z.t)) * (z.rota ? .06 : .1 + z.v / 100 * .25), 5);
 const lotePropio = m => { const caro = COCHES[m].v > 12000, r = azar(); return nuevoCoche(m, caro ? (r < .5 ? 'carcasa' : r < .85 ? 'donante' : 'incompleto') : r < .15 ? 'carcasa' : r < .4 ? 'donante' : r < .75 ? 'incompleto' : 'parado'); };
+// En Leyenda salen coches de las cuatro gamas por igual
+const deTodas = () => { const g = Math.floor(azar() * 4); return NORMALES.filter(m => COCHES[m].g === g); };
 // Cinco lotes por camión, casi todos de tu gama. Uno puede ser de más categoría: se ve, pero no se vende a cualquiera
 function camion(tope, primero) {
   const pos = NORMALES.filter(m => COCHES[m].g <= tope), l = [];
   if (primero) { const c = nuevoCoche('golf', 'incompleto'); c.col = '#3f5f73'; c.ox = 62; for (const p of LP) c.p[p] = { v: 45 + Math.round(azar() * 20), rota: false, vista: false }; c.p.ruedas = null; c.p.electricidad = null; c.p.refrigeracion.rota = true; l.push(c); }
-  while (l.length < 5) l.push(lotePropio(uno(azar() < .6 ? pos.filter(m => COCHES[m].g === tope) : pos)));
+  while (l.length < 5) l.push(lotePropio(uno(tope > 2 ? deTodas() : azar() < .6 ? pos.filter(m => COCHES[m].g === tope) : pos)));
   if (tope < 3 && (primero || azar() < .8)) l[1 + Math.floor(azar() * 4)] = lotePropio(uno(NORMALES.filter(m => COCHES[m].g === Math.min(3, tope + (azar() < .75 ? 1 : 2)))));
   return l;
 }
