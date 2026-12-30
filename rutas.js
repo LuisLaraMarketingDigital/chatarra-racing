@@ -25,7 +25,7 @@ function trazado(t, v) {
 }
 const enT = (T, a, s) => { let i = s / DS; if (T.cerr) i = (i % T.N + T.N) % T.N; else i = entre(i, 0, T.N - 1.001); const j = Math.floor(i), u = i - j, A = a[j], B = a[(j + 1) % T.N]; return A + (B - A) * u; };
 const rumbo = (T, s) => { let i = s / DS; if (T.cerr) i = (i % T.N + T.N) % T.N; else i = entre(i, 0, T.N - 1.001); const j = Math.floor(i), u = i - j, A = T.h[j]; let d = T.h[(j + 1) % T.N] - A; d = Math.atan2(Math.sin(d), Math.cos(d)); return A + d * u; };
-const traseros = new Set('s600 s124 mx5 m3 m190 m5 m2 supra esca l1400 strat'.split(' ')), trac = c => COCHES[c.m].x4 ? 'total' : traseros.has(c.m) ? 'trasera' : 'delantera';
+const traseros = new Set('s600 s124 mx5 m3 m190 m5 m2 supra esca l1400 strat s2000 rx7 sierra e46'.split(' ')), trac = c => COCHES[c.m].x4 ? 'total' : traseros.has(c.m) ? 'trasera' : 'delantera';
 
 /* ---------- física ---------- */
 const agarre = (f, aw) => (f.mu * 1.06 + .10) * aw, limite = (f, aw, k) => Math.abs(k) < .002 ? 99 : Math.sqrt(agarre(f, aw) * 9.8 / Math.abs(k));
