@@ -67,12 +67,25 @@ function compat(z, c) {
   if (!COCHES[z.m]) return { r: 'no', por: '' }; const d = Math.abs(TALLAS.indexOf(COCHES[z.m].t) - TALLAS.indexOf(COCHES[c.m].t)); return d === 0 ? { r: 'directo', por: 'Misma talla', coste: 0, niv: 0 } : d === 1 ? { r: 'adaptado', por: 'Hay que adaptar anclajes', coste: redondo(costeNueva(c, z.t) * .3), niv: 1 } : { r: 'no', por: 'Es de otra talla' };
 }
 // Cuánto mejora una pieza por venir de un coche más serio
+// ---- estilo: lo que se ve, y a veces también se nota
+const LLANTAS = { cinco: 'Cinco brazos', cinco2: 'Cinco finos', cinco3: 'Cinco anchos', seis2: 'Seis brazos', siete: 'Siete brazos', multi: 'Multirradio', radial: 'Radial', malla: 'Malla', turbina: 'Turbina', tres: 'Tres brazos', agujeros: 'Clásica', chapa: 'Chapa' }, LLCOL = { '': 'Plata', negro: 'Negro', oro: 'Oro', bronce: 'Bronce', blanco: 'Blanco', rojo: 'Rojo' };
+const SUSP = { '': { n: 'De serie', d: 'Como salió de fábrica', p: 80, y: 0, mu: 0 }, baja: { n: 'Rebajada', d: '3 cm menos. Agarra algo más', p: 220, y: -.03, mu: .012 }, suelo: { n: 'Al suelo', d: '6 cm menos. Es la que más agarra', p: 420, y: -.055, mu: .025 }, alta: { n: 'Elevada', d: '5 cm más. Muy vista, pero agarra menos', p: 180, y: .05, mu: -.02 } };
+const FAROS = { '': { n: 'De serie', d: 'Luz cálida', p: 40 }, xenon: { n: 'Xenón', d: 'Luz blanca azulada', p: 120 }, ambar: { n: 'Amarillos', d: 'Como los de competición', p: 90 } };
+const NEON = { '': { n: 'Nada' }, azul: { n: 'Azul', c: '#1f6bff' }, verde: { n: 'Verde', c: '#1fe05a' }, rojo: { n: 'Rojo', c: '#ff2418' }, morado: { n: 'Morado', c: '#9a2bff' }, blanco: { n: 'Blanco', c: '#cfdcff' } };
+const ALERON = { '': { n: 'El de serie', d: '', p: 60 }, no: { n: 'Sin alerón', d: 'Línea limpia', p: 60 }, labio: { n: 'Labio', d: 'Discreto', p: 90 }, pato: { n: 'Cola de pato', d: 'Clásico. Agarra algo más', p: 140, mu: .006 }, gt: { n: 'GT', d: 'Alto, con soportes. Agarra más y pesa 8 kilos', p: 300, mu: .018, kg: 8 }, doble: { n: 'Rally doble', d: 'Dos pisos. Es el que más agarra y pesa 14 kilos', p: 380, mu: .026, kg: 14 } };
+const ACABADO = { '': { n: 'Brillo' }, metal: { n: 'Metalizado' }, mate: { n: 'Mate' } };
+const costeUno = (c, p) => redondo(p * (.5 + COCHES[c.m].k * .6)), LOOKP = { alt: SUSP, faros: FAROS, ale: ALERON };
+const costeLook = (c, n) => { const a = c.look || {}, ig = k => (a[k] || '') === (n[k] || ''); let s = 0; for (const k in LOOKP) if (!ig(k)) s += costeUno(c, LOOKP[k][n[k] || ''].p); if (!ig('ll') || !ig('llc')) s += costeUno(c, 260); if (!ig('neon')) s += costeUno(c, n.neon ? 150 : 30); if (!ig('aux')) s += costeUno(c, n.aux ? 130 : 30); if (!ig('alc') && ig('ale')) s += costeUno(c, 40); return s; };
+const cambiosLook = c => ['ll', 'alt', 'faros', 'neon', 'aux', 'ale', 'fin'].filter(k => c.look?.[k]).length + (c.look?.llc && !c.look.ll ? 1 : 0);
+const look3 = c => { const l = c.look || {}; return { ...(l.ll ? { ll: l.ll + '-plata', llc: l.llc || 'plata' } : l.llc ? { llc: l.llc } : {}), alt: SUSP[l.alt || ''].y, faros: l.faros, neon: NEON[l.neon || '']?.c, aux: !!l.aux, ale: l.ale, alc: !!l.alc, fin: l.fin }; };
+const lookSano = l => { if (!l || typeof l !== 'object') return null; const o = {}; for (const [k, T] of Object.entries({ ll: LLANTAS, llc: LLCOL, alt: SUSP, faros: FAROS, neon: NEON, ale: ALERON, fin: ACABADO })) if (l[k] && Object.hasOwn(T, l[k])) o[k] = l[k]; if (l.aux) o.aux = '1'; if (l.alc) o.alc = '1'; return Object.keys(o).length ? o : null; };
+const lookAzar = () => lookSano({ ll: azar() < .7 && uno(Object.keys(LLANTAS)), llc: azar() < .5 && uno(['negro', 'oro', 'bronce', 'blanco']), alt: azar() < .6 && uno(['baja', 'suelo']), faros: azar() < .4 && 'xenon', neon: azar() < .45 && uno(['azul', 'verde', 'rojo', 'morado']), ale: azar() < .4 && uno(['pato', 'gt', 'labio']), alc: azar() < .5 });
 const calidad = (c, p) => { const o = c.p[p]?.o; return o && COCHES[o] ? entre((COCHES[o].cv - COCHES[c.m].cv) / 260, -.3, 1) : 0; };
 const REFORZABLES = ['cambio', 'frenos', 'refrigeracion'], costeRefuerzo = (c, p) => redondo(costeNueva(c, p) * .45 + potencia(c) * .8);
 const aguante = (c, p) => { const z = c.p[p]; return Math.round((z?.o && COCHES[z.o] ? Math.max(COCHES[z.o].cv, COCHES[c.m].cv) : COCHES[c.m].cv) * 1.5 * (z?.ref ? 2.2 : 1)); };
 const exceso = (c, p) => Math.max(0, potencia(c) / aguante(c, p) - 1), fiable = c => Math.round(100 - REFORZABLES.reduce((s, p) => s + Math.min(30, exceso(c, p) * 60), 0) - (100 - (vale(c.p.motor) ? c.p.motor.v : 0)) * .12);
 const mezclado = c => !!(c.p.motor?.o && c.p.motor.o !== c.m), piezasDeOtro = c => LP.filter(p => c.p[p]?.o && c.p[p].o !== c.m).length;
-const original = c => entre(1 - LP.reduce((s, p) => s + (!c.p[p] || c.p[p].mod || c.p[p].o && c.p[p].o !== c.m ? PIEZAS[p].w : 0), 0) / 100 - c.mej.length * .1 - (c.deco ? .08 : 0), 0, 1);
+const original = c => entre(1 - LP.reduce((s, p) => s + (!c.p[p] || c.p[p].mod || c.p[p].o && c.p[p].o !== c.m ? PIEZAS[p].w : 0), 0) / 100 - c.mej.length * .1 - (c.deco ? .08 : 0) - cambiosLook(c) * .04, 0, 1);
 const seMuestra = c => c.anda && c.ox <= 10 && cond(c) > .7 && (COCHES[c.m].leg ? original(c) >= .9 : mezclado(c) && fiable(c) >= 80);
 const famaMuestra = c => COCHES[c.m].leg ? 10 + Math.round(COCHES[c.m].v / 8000) : entre(Math.round(4 + (potencia(c) / COCHES[c.m].cv - 1) * 5 + (fiable(c) - 80) * .15), 5, 15);
 
@@ -87,7 +100,8 @@ const RETOS = [
   { n: 'David contra Goliat', d: 'Gana a La Notaria con un coche de gama baja', f: 15, e: 4000, ok: () => !!J.visto.goliat },
   { n: 'Como el primer día', d: 'Un legendario andando, sin óxido y al 90 % de originalidad', f: 15, e: 5000, ok: () => J.coches.some(c => COCHES[c.m].leg && seMuestra(c)) },
   { n: 'Todo encaja', d: 'Motor de otro coche con la fiabilidad al 95 % o más', f: 8, e: 1200, ok: () => J.coches.some(c => c.anda && mezclado(c) && fiable(c) >= 95) },
-  { n: 'Frankenstein', d: 'Un coche que ande con piezas de otros en 4 sitios', f: 12, e: 2500, ok: () => J.coches.some(c => c.anda && piezasDeOtro(c) >= 4) }
+  { n: 'Frankenstein', d: 'Un coche que ande con piezas de otros en 4 sitios', f: 12, e: 2500, ok: () => J.coches.some(c => c.anda && piezasDeOtro(c) >= 4) },
+  { n: 'A tu gusto', d: 'Un coche con llantas, suspensión, luces y alerón cambiados', f: 8, e: 900, ok: () => J.coches.some(c => c.look && (c.look.ll || c.look.llc) && c.look.alt && (c.look.faros || c.look.neon || c.look.aux) && c.look.ale) }
 ];
 function miraRetos() { const i = RETOS.findIndex((r, k) => !J.retos.includes(k) && r.ok()); if (i < 0) return null; J.retos.push(i); J.din += RETOS[i].e; daFama(RETOS[i].f); return RETOS[i]; }
 
@@ -132,6 +146,6 @@ const fichaRival = R => ({ ...ficha({ m: R.c, p: Object.fromEntries(LP.map(p => 
 function retador(c) {
   const V = valor(c), yo = simula(ficha(c), 1).t + .3, k = uno(Object.keys(GENTE)), hab = .72 + azar() * .22; let l = NORMALES.filter(m => { const v = COCHES[m].v * .72; return v > V * .7 && v < V * 1.6; }); if (l.length < 3) l = [...NORMALES].sort((a, b) => Math.abs(COCHES[a].v * .72 - V) - Math.abs(COCHES[b].v * .72 - V)).slice(0, 4);
   let mejor = null; const quiere = yo * (.965 + azar() * .06); for (const m of barajar(l).slice(0, 5)) for (const q of [.72, .85, 1, 1.15, 1.3, 1.45]) { const R = { k, n: GENTE[k].n, c: m, cv: Math.round(COCHES[m].cv * q), kg: COCHES[m].kg, hab, col: uno(COCHES[m].col), mej: q > 1.3 ? ['escape', 'admision', 'turbo'] : q > 1.1 ? ['escape', 'admision'] : [] }, e = Math.abs(tiempoDe(R, hab) - quiere); if (!mejor || e < mejor.e) mejor = { ...R, e }; }
-  const g = nuevoCoche(mejor.c, 'anda'); g.col = mejor.col; g.ox = Math.round(azar() * 22); g.anda = g.gana = true; g.mej = [...mejor.mej]; let v = 62; const pon = x => LP.forEach(p => g.p[p] = { v: x, rota: false, vista: true }); pon(v); while (valor(g) < V * .8 && v < 96) pon(v += 4); while (valor(g) > V * 1.3 && v > 38) pon(v -= 4); delete mejor.e; return { ...mejor, g };
+  const g = nuevoCoche(mejor.c, 'anda'); g.col = mejor.col; g.ox = Math.round(azar() * 22); g.anda = g.gana = true; g.mej = [...mejor.mej]; if (azar() < .6) g.look = lookAzar() || undefined; let v = 62; const pon = x => LP.forEach(p => g.p[p] = { v: x, rota: false, vista: true }); pon(v); while (valor(g) < V * .8 && v < 96) pon(v += 4); while (valor(g) > V * 1.3 && v > 38) pon(v -= 4); delete mejor.e; return { ...mejor, g };
 }
 const famaDuelo = R => entre(3 + Math.round(valor(R.g) / 2200), 4, 20);
