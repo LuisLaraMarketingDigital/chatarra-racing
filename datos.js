@@ -3,14 +3,38 @@ const entre = (v, a, b) => Math.min(b, Math.max(a, v)), azar = Math.random, uno 
 const redondo = (v, p = 10) => Math.round(v / p) * p;
 const barajar = l => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(azar() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-// k: lo caras que son sus piezas · v: lo que vale bien puesto · t: talla (qué piezas comparte) · fama: cuándo empieza a salir
+// v: lo que vale bien puesto · t: talla (qué piezas comparte) · fama: cuándo empieza a salir · x4: tracción total. Potencia y peso, los de fábrica
 const COCHES = {
-  s600: { m: 'SEAT', n: '600 D', a: 1963, cv: 25, kg: 600, mar: 4, rl: 5400, tipo: 'clasico', t: 'S', k: .55, v: 3400, fama: 0, col: ['#c9c2ae', '#7fa3a6', '#b9b08a'] },
-  corsa: { m: 'Opel', n: 'Corsa GSi', a: 1988, cv: 100, kg: 820, mar: 5, rl: 6600, tipo: 'compacto', t: 'M', k: .7, v: 4200, fama: 0, col: ['#c23327', '#23262b', '#d8d5cc'] },
-  golf: { m: 'Volkswagen', n: 'Golf GTI', a: 1976, cv: 110, kg: 810, mar: 4, rl: 6700, tipo: 'compacto', t: 'M', k: .9, v: 7600, fama: 0, col: ['#3f5f73', '#a83224', '#a9adab'] },
-  s124: { m: 'SEAT', n: '124 Sport 1600', a: 1970, cv: 110, kg: 1000, mar: 5, rl: 6600, tipo: 'cupe', t: 'L', k: 1, v: 8200, fama: 6, col: ['#a33a22', '#c98a2b', '#44583f'] },
-  p205: { m: 'Peugeot', n: '205 GTI 1.9', a: 1986, cv: 130, kg: 875, mar: 5, rl: 6500, tipo: 'compacto', t: 'M', k: 1, v: 9800, fama: 14, col: ['#8e979b', '#b02b22', '#2b3038'] },
-  m3: { m: 'BMW', n: 'M3 E30', a: 1986, cv: 200, kg: 1200, mar: 5, rl: 7250, tipo: 'berlina', t: 'L', k: 2.4, v: 30000, fama: 30, col: ['#b3261e', '#d9d8d2', '#20242a'] }
+  s600: { m: 'SEAT', n: '600 D', a: 1963, cv: 25, kg: 600, mar: 4, rl: 5400, t: 'S', k: 0.53, v: 3400, fama: 0, col: ['#c9c2ae', '#7fa3a6', '#b9b08a'] },
+  corsa: { m: 'Opel', n: 'Corsa GSi', a: 1988, cv: 100, kg: 820, mar: 5, rl: 6600, t: 'S', k: 0.62, v: 4200, fama: 0, col: ['#c23327', '#23262b', '#d8d5cc'] },
+  golf: { m: 'Volkswagen', n: 'Golf GTI', a: 1976, cv: 110, kg: 810, mar: 4, rl: 6700, t: 'M', k: 0.95, v: 7600, fama: 0, col: ['#3f5f73', '#a83224', '#a9adab'] },
+  saxo: { m: 'Citroën', n: 'Saxo VTS', a: 1997, cv: 120, kg: 935, mar: 5, rl: 7000, t: 'S', k: 0.69, v: 4900, fama: 4, col: ['#b02b22', '#9ba3a7', '#2f5f93'] },
+  s124: { m: 'SEAT', n: '124 Sport 1600', a: 1970, cv: 110, kg: 1000, mar: 5, rl: 6600, t: 'M', k: 1.0, v: 8200, fama: 6, col: ['#a33a22', '#c98a2b', '#44583f'] },
+  r5: { m: 'Renault', n: '5 Copa Turbo', a: 1982, cv: 110, kg: 870, mar: 5, rl: 6300, t: 'S', k: 0.91, v: 7200, fama: 10, col: ['#2f5f93', '#20242a', '#b02b22'] },
+  mx5: { m: 'Mazda', n: 'MX-5', a: 1990, cv: 115, kg: 955, mar: 5, rl: 7000, t: 'M', k: 0.96, v: 7800, fama: 14, col: ['#b3261e', '#2f5f93', '#d9d8d2'] },
+  p205: { m: 'Peugeot', n: '205 GTI 1.9', a: 1986, cv: 130, kg: 875, mar: 5, rl: 6500, t: 'S', k: 1.14, v: 9800, fama: 18, col: ['#8e979b', '#b02b22', '#2b3038'] },
+  clio: { m: 'Renault', n: 'Clio Williams', a: 1993, cv: 147, kg: 990, mar: 5, rl: 6700, t: 'S', k: 1.19, v: 10500, fama: 24, col: ['#1f3f86', '#27488f'] },
+  leon: { m: 'SEAT', n: 'León Cupra R', a: 2002, cv: 210, kg: 1366, mar: 6, rl: 6700, t: 'M', k: 0.96, v: 7800, fama: 28, col: ['#c9a51f', '#20242a', '#b02b22'] },
+  m3: { m: 'BMW', n: 'M3 E30', a: 1986, cv: 200, kg: 1200, mar: 5, rl: 7250, t: 'L', k: 2.54, v: 30000, fama: 30, col: ['#b3261e', '#d9d8d2', '#20242a'] },
+  civic: { m: 'Honda', n: 'Civic Type R', a: 2001, cv: 200, kg: 1210, mar: 6, rl: 8200, t: 'M', k: 1.07, v: 9000, fama: 36, col: ['#d9d8d2', '#b02b22', '#20242a'] },
+  v850: { m: 'Volvo', n: '850 T-5R', a: 1995, cv: 240, kg: 1450, mar: 5, rl: 6400, t: 'L', k: 1.14, v: 9800, fama: 42, col: ['#d8b52a', '#20242a', '#2c4a36'] },
+  m190: { m: 'Mercedes', n: '190 E 2.3-16', a: 1984, cv: 185, kg: 1230, mar: 5, rl: 7000, t: 'L', k: 1.83, v: 19000, fama: 50, col: ['#2b2f35', '#8b9094'] },
+  sti: { m: 'Subaru', n: 'Impreza WRX STI', a: 2001, cv: 265, kg: 1470, mar: 6, rl: 7600, t: 'M', k: 1.65, v: 16500, fama: 60, col: ['#1f3f86', '#9ba3a7', '#d9d8d2'], x4: 1 },
+  i30n: { m: 'Hyundai', n: 'i30 N', a: 2018, cv: 275, kg: 1429, mar: 6, rl: 6700, t: 'M', k: 1.8, v: 18500, fama: 68, col: ['#7fb0c4', '#d9d8d2', '#20242a'] },
+  m5: { m: 'BMW', n: 'M5 E39', a: 1999, cv: 400, kg: 1720, mar: 6, rl: 7000, t: 'XL', k: 2.23, v: 25000, fama: 78, col: ['#5c6770', '#20242a', '#7b2a2a'] },
+  quattro: { m: 'Audi', n: 'quattro', a: 1980, cv: 200, kg: 1300, mar: 5, rl: 6500, t: 'L', k: 2.61, v: 31000, fama: 88, col: ['#d9d8d2', '#a83224', '#5c6770'], x4: 1 },
+  rs4: { m: 'Audi', n: 'RS 4 B5', a: 2000, cv: 380, kg: 1620, mar: 6, rl: 7000, t: 'XL', k: 2.42, v: 28000, fama: 98, col: ['#2f4f86', '#9ba3a7', '#c9a51f'], x4: 1 },
+  a45: { m: 'Mercedes-AMG', n: 'A 45', a: 2013, cv: 360, kg: 1555, mar: 7, rl: 6700, t: 'L', k: 2.23, v: 25000, fama: 108, col: ['#8b9094', '#d9d8d2', '#20242a'], x4: 1 },
+  focus: { m: 'Ford', n: 'Focus RS', a: 2016, cv: 350, kg: 1524, mar: 6, rl: 6800, t: 'L', k: 2.36, v: 27000, fama: 118, col: ['#1f6fc0', '#5c6770', '#d9d8d2'], x4: 1 },
+  evo: { m: 'Mitsubishi', n: 'Lancer Evo VI', a: 1999, cv: 280, kg: 1360, mar: 5, rl: 7500, t: 'M', k: 2.42, v: 28000, fama: 130, col: ['#b02b22', '#d9d8d2', '#9ba3a7'], x4: 1 },
+  delta: { m: 'Lancia', n: 'Delta Integrale Evoluzione', a: 1991, cv: 210, kg: 1300, mar: 5, rl: 6500, t: 'M', k: 2.9, v: 36000, fama: 140, col: ['#a8231c', '#d9d8d2', '#27488f'], x4: 1 },
+  escort: { m: 'Ford', n: 'Escort RS Cosworth', a: 1992, cv: 220, kg: 1275, mar: 5, rl: 6500, t: 'M', k: 2.73, v: 33000, fama: 150, col: ['#d9d8d2', '#27488f', '#20242a'], x4: 1 },
+  yaris: { m: 'Toyota', n: 'GR Yaris', a: 2020, cv: 261, kg: 1280, mar: 6, rl: 7200, t: 'M', k: 2.78, v: 34000, fama: 162, col: ['#d9d8d2', '#b02b22', '#20242a'], x4: 1 },
+  m2: { m: 'BMW', n: 'M2', a: 2016, cv: 370, kg: 1495, mar: 6, rl: 7000, t: 'XL', k: 2.96, v: 37000, fama: 174, col: ['#2f6fb0', '#20242a', '#d9d8d2'] },
+  rs3: { m: 'Audi', n: 'RS 3', a: 2017, cv: 400, kg: 1510, mar: 7, rl: 7000, t: 'L', k: 3.02, v: 38000, fama: 186, col: ['#5c6770', '#b02b22', '#3f7a45'], x4: 1 },
+  megane: { m: 'Renault', n: 'Mégane RS Trophy-R', a: 2019, cv: 300, kg: 1306, mar: 6, rl: 7000, t: 'L', k: 3.24, v: 42000, fama: 198, col: ['#d9d8d2', '#d39a1e', '#20242a'] },
+  supra: { m: 'Toyota', n: 'Supra Turbo', a: 1993, cv: 330, kg: 1615, mar: 6, rl: 6800, t: 'XL', k: 3.68, v: 50000, fama: 210, col: ['#b3261e', '#d9d8d2', '#20242a'] },
+  gtr: { m: 'Nissan', n: 'Skyline GT-R R34', a: 1999, cv: 280, kg: 1560, mar: 6, rl: 8000, t: 'XL', k: 4.44, v: 65000, fama: 230, col: ['#27488f', '#9ba3a7', '#d9d8d2'], x4: 1 }
 };
 // p: precio nueva (se multiplica por k) · w: cuánto pesa en el valor · min: imprescindible para andar · niv: nivel para repararla · j: minijuego · c: con qué coches vale
 const PIEZAS = {
@@ -35,14 +59,22 @@ const MEJORAS = {
   peso: { n: 'Aligerar', d: '9 % menos de peso, pero vale menos', p: 260, kg: .09, niv: 0 },
   turbo: { n: 'Turbo', d: '+30 % de potencia. Se calienta más', p: 1500, cv: .3, calor: .5, niv: 2 }
 };
-const GARAJES = [{ n: 'Cochera', plazas: 2, piezas: 8 }, { n: 'Garaje doble', plazas: 4, piezas: 14, p: 4000, fama: 12 }, { n: 'Taller de barrio', plazas: 7, piezas: 24, p: 15000, fama: 35 }];
+const GARAJES = [{ n: 'Cochera', plazas: 2, piezas: 8 }, { n: 'Garaje doble', plazas: 4, piezas: 14, p: 4000, fama: 12 }, { n: 'Taller de barrio', plazas: 7, piezas: 24, p: 15000, fama: 35 }, { n: 'Taller grande', plazas: 12, piezas: 40, p: 45000, fama: 100 }, { n: 'Nave', plazas: 30, piezas: 70, p: 120000, fama: 180 }];
 const RIVALES = [
   { n: 'Abuelo Paco', c: 's600', cv: 24, kg: 600, hab: .3, ins: 0, pre: 120, fama: 2, col: '#7fa3a6', f: 'Yo con este subí a la sierra con cinco dentro.' },
   { n: 'Chispa', c: 'corsa', cv: 66, kg: 830, hab: .45, ins: 60, pre: 260, fama: 4, col: '#5d6b3a', f: 'El mío falla un poco, pero yo no.' },
   { n: 'Toñi Frenazo', c: 's124', cv: 92, kg: 990, hab: .6, ins: 120, pre: 480, fama: 6, col: '#c98a2b', f: 'Mírame bien la matrícula, que es lo que vas a ver.' },
   { n: 'El Primo', c: 'golf', cv: 112, kg: 810, hab: .7, ins: 220, pre: 850, fama: 9, col: '#23262b', f: 'Me lo ha preparado mi primo. Y mi primo sabe.' },
   { n: 'Doña Kilómetros', c: 'p205', cv: 140, kg: 850, hab: .82, ins: 400, pre: 1500, fama: 12, col: '#8e979b', f: 'Llevo cuarenta años llegando antes que nadie.' },
-  { n: 'Sombra', c: 'm3', cv: 225, kg: 1150, hab: .92, ins: 900, pre: 4000, fama: 20, col: '#111316', f: '…' }
+  { n: 'Sombra', c: 'm3', cv: 225, kg: 1150, hab: .92, ins: 900, pre: 4000, fama: 20, col: '#111316', f: '…' },
+{ n: 'La Notaria', c: 'v850', cv: 330, kg: 1380, hab: .9, ins: 1200, pre: 5000, fama: 22, col: '#2c4a36', f: 'Doy fe de que has llegado segundo.' },
+  { n: 'El Suegro', c: 'm5', cv: 470, kg: 1600, hab: .92, ins: 1500, pre: 6200, fama: 24, col: '#20242a', f: 'A ver qué coche le traes a mi hija.' },
+  { n: 'Keiko', c: 'supra', cv: 760, kg: 1450, hab: .95, ins: 1800, pre: 7500, fama: 26, col: '#d9d8d2', f: 'Seis cilindros. Es todo lo que voy a decir.' },
+  { n: 'Rosa Turbina', c: 'sti', cv: 340, kg: 1380, hab: .9, ins: 2200, pre: 9000, fama: 28, col: '#b0447a', f: 'Si no silba, no corre.' },
+  { n: 'Nieves Rally', c: 'delta', cv: 370, kg: 1200, hab: .93, ins: 2600, pre: 11000, fama: 30, col: '#d9d8d2', f: 'En asfalto me aburro.' },
+  { n: 'Don Cupo', c: 'rs4', cv: 520, kg: 1500, hab: .93, ins: 3200, pre: 13500, fama: 32, col: '#c9a51f', f: 'Llevo al perro, la compra y a ti detrás.' },
+  { n: 'Carbonilla', c: 'a45', cv: 510, kg: 1420, hab: .94, ins: 4000, pre: 18000, fama: 36, col: '#20242a', f: 'Lo reprogramé anoche. Otra vez.' },
+  { n: 'El Fantasma', c: 'gtr', cv: 690, kg: 1420, hab: .97, ins: 6000, pre: 30000, fama: 50, col: '#3a3f47', f: 'Nadie me ha visto la cara. Tú tampoco lo harás.' }
 ];
 
 /* ---------- averías: se aprende mecánica acertando ---------- */
@@ -83,9 +115,9 @@ const cabe = (pz, c) => { const r = PIEZAS[pz.t].c; return r === 'todos' || (r =
 const precioPieza = z => redondo(costeNueva({ m: z.m }, z.t) * (z.rota ? .06 : .1 + z.v / 100 * .25), 5);
 // Cinco lotes por camión. Los buenos solo salen con fama
 function camion(fama, primero) {
-  const pos = Object.keys(COCHES).filter(m => COCHES[m].fama <= fama), l = [];
+  const pos = Object.keys(COCHES).filter(m => COCHES[m].fama <= fama).sort((a, b) => COCHES[b].fama - COCHES[a].fama), l = []; // más de la mitad, de lo último que has desbloqueado
   if (primero) { const c = nuevoCoche('golf', 'incompleto'); c.col = '#3f5f73'; c.ox = 62; for (const p of LP) c.p[p] = { v: 45 + Math.round(azar() * 20), rota: false, vista: false }; c.p.ruedas = null; c.p.electricidad = null; c.p.refrigeracion.rota = true; l.push(c); }
-  while (l.length < 5) { const m = uno(pos), caro = COCHES[m].v > 9000, r = azar(); l.push(nuevoCoche(m, caro ? (r < .5 ? 'carcasa' : r < .85 ? 'donante' : 'incompleto') : r < .15 ? 'carcasa' : r < .4 ? 'donante' : r < .75 ? 'incompleto' : 'parado')); }
+  while (l.length < 5) { const m = uno(azar() < .55 ? pos.slice(0, 6) : pos), caro = COCHES[m].v > 12000, r = azar(); l.push(nuevoCoche(m, caro ? (r < .5 ? 'carcasa' : r < .85 ? 'donante' : 'incompleto') : r < .15 ? 'carcasa' : r < .4 ? 'donante' : r < .75 ? 'incompleto' : 'parado')); }
   return l;
 }
 const MIRAR = [['Motor', ['motor', 'refrigeracion'], 74, 44], ['Bajos', ['suspension', 'escape'], 45, 88], ['Frenos', ['frenos', 'ruedas'], 17, 82], ['Interior', ['interior', 'direccion'], 44, 32], ['Cables y cambio', ['electricidad', 'cambio'], 89, 66]];
@@ -94,11 +126,11 @@ const comoEsta = z => !z ? 'no tiene' : z.rota ? 'está para tirar' : z.v > 70 ?
 /* ---------- potencia y carrera ---------- */
 function ficha(c) {
   const C = COCHES[c.m], g = m => c.mej.includes(m), v = p => vale(c.p[p]) ? c.p[p].v : 0, mas = c.mej.reduce((s, m) => s + (MEJORAS[m].cv || 0), 0);
-  return { cv: Math.max(5, Math.round(C.cv * (.55 + .45 * v('motor') / 100) * (c.p.escape && !c.p.escape.rota ? 1 : .96) * (.94 + .06 * v('refrigeracion') / 100) * (1 + mas))), kg: Math.round(C.kg * (g('peso') ? .91 : 1) - (c.p.interior ? 0 : 45)), mar: C.mar, rl: C.rl, mu: .62 + .22 * v('ruedas') / 100 + (g('gomas') ? .16 : 0) + .05 * v('suspension') / 100, fr: .55 + .3 * v('frenos') / 100 + .15 * v('ruedas') / 100 + (g('gomas') ? .12 : 0), caja: .6 - .25 * v('cambio') / 100, calor: 1.15 - .4 * v('refrigeracion') / 100 + (g('turbo') ? .5 : 0) };
+  return { cv: Math.max(5, Math.round(C.cv * (.55 + .45 * v('motor') / 100) * (c.p.escape && !c.p.escape.rota ? 1 : .96) * (.94 + .06 * v('refrigeracion') / 100) * (1 + mas))), kg: Math.round(C.kg * (g('peso') ? .91 : 1) - (c.p.interior ? 0 : 45)), mar: C.mar, rl: C.rl, mu: .62 + .22 * v('ruedas') / 100 + (g('gomas') ? .16 : 0) + .05 * v('suspension') / 100, x4: !!C.x4, fr: .55 + .3 * v('frenos') / 100 + .15 * v('ruedas') / 100 + (g('gomas') ? .12 : 0), caja: .6 - .25 * v('cambio') / 100, calor: 1.15 - .4 * v('refrigeracion') / 100 + (g('turbo') ? .5 : 0) };
 }
 const curva = r => r <= 0 ? 0 : r > 1 ? .55 : Math.max(.12, Math.sin(Math.min(1, r / .92) * Math.PI / 2) ** 1.35 * (r > .93 ? 1 - (r - .93) * 2.2 : 1)); // r: vueltas entre el máximo
 function motorDe(f) {
-  const W = f.cv * 735.5 * .82, vmax = Math.cbrt(2 * W / (1.2 * .78)) * 1.02, a = f.mar === 4 ? [.31, .53, .77, 1.04] : [.27, .45, .64, .83, 1.05];
+  const W = f.cv * 735.5 * .82, vmax = Math.cbrt(2 * W / (1.2 * .78)) * 1.02, p = f.mar > 5 ? .24 : f.mar === 5 ? .27 : .31, a = Array.from({ length: f.mar }, (_, i) => p + (1.05 - p) * (i / (f.mar - 1)) ** .95);
   return { f, W, topes: a.map(x => x * vmax), x: 0, v: 0, g: 0, t: 0, sin: 0, plus: 0, calor: 20, empuje: 0, r: .25, roto: false, corte: 0 };
 }
 const VERDE = [.86, .955];
@@ -108,7 +140,7 @@ function paso(s, dt, nitro) {
   let P = 0; if (s.sin > 0) s.sin -= dt; else if (real >= 1.0) s.corte += dt; else P = s.W * curva(s.r);
   if (s.plus > 0) { s.plus -= dt; P *= 1.09; } if (nitro && !s.roto) { P *= 1.24; s.calor += dt * 19 * f.calor; } else s.calor += dt * (real > .97 ? 9 : 1.1) * f.calor - (nitro ? 0 : dt * 1.4);
   s.calor = Math.max(20, s.calor); if (s.calor >= 100) s.roto = true; if (s.roto) P *= .3;
-  const F = Math.min(P / Math.max(s.v, 2.5), f.mu * f.kg * 9.8 * .62) - .5 * 1.2 * .78 * s.v * s.v - f.kg * .13;
+  const F = Math.min(P / Math.max(s.v, 2.5), f.mu * f.kg * 9.8 * (f.x4 ? .88 : .62)) - .5 * 1.2 * .78 * s.v * s.v - f.kg * .13;
   s.v = Math.max(0, s.v + F / (f.kg + 75) * dt); s.x += s.v * dt; return s;
 }
 function cambia(s) { if (s.g >= s.f.mar - 1 || s.sin > 0) return null; const r = s.v / s.topes[s.g], q = r >= VERDE[0] && r <= VERDE[1] ? 'perfecto' : r < .7 ? 'pronto' : r < VERDE[0] ? 'casi' : 'tarde'; s.g++; s.sin = s.f.caja * (q === 'perfecto' ? .55 : 1); if (q === 'perfecto') s.plus = .9; return q; }
@@ -126,5 +158,5 @@ function sana(d) { // deja una partida guardada o pegada en un formato seguro
   const pz = z => z && typeof z === 'object' ? { v: Math.round(n(z.v, 50, 0, 100)), rota: !!z.rota, vista: !!z.vista } : null;
   const co = c => c && Object.hasOwn(COCHES, c.m) ? { id: String(c.id).replace(/\W/g, '').slice(0, 16) || id(), m: c.m, col: /^#[0-9a-f]{6}$/i.test(c.col) ? c.col : COCHES[c.m].col[0], ox: Math.round(n(c.ox, 50, 0, 100)), km: n(c.km, 1e5), p: Object.fromEntries(LP.map(p => [p, pz(c.p?.[p])])), mej: [...new Set((Array.isArray(c.mej) ? c.mej : []).filter(m => Object.hasOwn(MEJORAS, m)))], anda: !!c.anda, est: String(c.est || '').slice(0, 12), banco: Array.isArray(c.banco) ? c.banco.slice(0, 2).map(x => ({ cv: n(x?.cv, 0), cien: x?.cien == null ? null : n(x.cien, 0), fr: n(x?.fr, 0) })) : [], pag: n(c.pag, 0), gana: !!c.gana } : null, lc = l => (Array.isArray(l) ? l : []).map(co).filter(Boolean);
   const gar = Math.floor(n(d.gar, 0, 0, GARAJES.length - 1)), coches = lc(d.coches).slice(0, GARAJES[gar].plazas);
-  return { ...b, din: Math.round(n(d.din, 0)), fama: Math.round(n(d.fama, 0)), xp: Math.round(n(d.xp, 0)), gar, coches, sel: Math.floor(n(d.sel, 0, 0, Math.max(0, coches.length - 1))), piezas: (Array.isArray(d.piezas) ? d.piezas : []).filter(z => z && Object.hasOwn(PIEZAS, z.t) && Object.hasOwn(COCHES, z.m)).slice(0, 40).map(z => ({ t: z.t, m: z.m, ...pz(z) })), lotes: d.lotes ? lc(d.lotes) : null, camiones: n(d.camiones, 0), gan: (Array.isArray(d.gan) ? d.gan : []).filter(i => RIVALES[i]), tot: Object.fromEntries(Object.keys(b.tot).map(k => [k, n(d.tot?.[k], 0)])), son: d.son !== false, visto: Object.fromEntries(Object.keys(d.visto || {}).slice(0, 20).map(k => [k, 1])) };
+  return { ...b, din: Math.round(n(d.din, 0)), fama: Math.round(n(d.fama, 0)), xp: Math.round(n(d.xp, 0)), gar, coches, sel: Math.floor(n(d.sel, 0, 0, Math.max(0, coches.length - 1))), piezas: (Array.isArray(d.piezas) ? d.piezas : []).filter(z => z && Object.hasOwn(PIEZAS, z.t) && Object.hasOwn(COCHES, z.m)).slice(0, 70).map(z => ({ t: z.t, m: z.m, ...pz(z) })), lotes: d.lotes ? lc(d.lotes) : null, camiones: n(d.camiones, 0), gan: (Array.isArray(d.gan) ? d.gan : []).filter(i => RIVALES[i]), tot: Object.fromEntries(Object.keys(b.tot).map(k => [k, n(d.tot?.[k], 0)])), son: d.son !== false, visto: Object.fromEntries(Object.keys(d.visto || {}).slice(0, 20).map(k => [k, 1])) };
 }
