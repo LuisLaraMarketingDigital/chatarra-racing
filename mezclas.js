@@ -1,6 +1,6 @@
 // Reglas de la 0.3: gamas por fama, qué motor cabe en qué coche, pujadores, duelos, legendarios y retos. Aquí tampoco se dibuja nada.
 const GAMAS = [{ n: 'Gama baja', f: 0 }, { n: 'Gama media', f: 45 }, { n: 'Gama alta', f: 170 }, { n: 'Leyenda', f: 380 }];
-for (const [g, l] of ['s600 corsa golf saxo s124 r5 mx5 p205', 'clio leon civic v850 m190 sti i30n m5', 'm3 quattro rs4 a45 focus evo delta escort', 'yaris m2 rs3 megane supra gtr'].entries()) l.split(' ').forEach(m => COCHES[m].g = g);
+for (const [g, l] of ['s600 corsa golf saxo s124 r5 mx5 p205', 'clio leon vento a3 civic v850 m190 sti i30n m5', 'm3 quattro rs4 a45 focus evo delta escort', 'yaris m2 rs3 megane supra gtr'].entries()) l.split(' ').forEach(m => COCHES[m].g = g);
 // Históricos: valen por lo que son, no por lo que corren. Solo salen en subasta
 Object.assign(COCHES, {
   dos: { m: 'Citroën', n: '2CV', a: 1948, cv: 9, kg: 500, mar: 4, rl: 3500, t: 'S', k: .62, v: 12500, g: 1, leg: 1, col: ['#8a8f92', '#8d9a8a'], h: 'Nació para que un campesino cruzara un sembrado con una cesta de huevos sin romper ninguno.' },
@@ -15,18 +15,22 @@ const LEGS = Object.keys(COCHES).filter(m => COCHES[m].leg), NORMALES = Object.k
 /* ---------- motores ---------- */
 // f: familia · p: T atravesado, L a lo largo, R detrás · z: tamaño de 1 a 5 · i: dibujo
 const MOTORES = {};
-const TIPOS = { s600: 'fiat100 R 1 v16', corsa: 'gm1 T 2 moderno', golf: 'ea827 T 2 v16', saxo: 'tu T 2 moderno', s124: 'biarbol L 3 v16', r5: 'cleon L 2 turbo', mx5: 'mazdab L 3 v16', p205: 'xu T 3 v16', clio: 'f7r T 3 v16', leon: '18t T 3 turbo', civic: 'k T 3 v16', v850: 'volvo5 T 4 turbo', m190: 'm102 L 3 v16', sti: 'ej L 4 boxer', i30n: 'theta T 3 moderno', m5: 's62 L 5 vr', m3: 's14 L 3 v16', quattro: 'audi5 L 4 turbo', rs4: 'v6bi L 5 vr', a45: 'm133 T 3 moderno', focus: 'eco T 3 moderno', evo: '4g63 T 3 turbo', delta: 'biarbolt T 3 turbo', escort: 'yb L 3 turbo', yaris: 'g16 T 3 moderno', m2: 'n55 L 5 seis', rs3: 'audi5t T 4 moderno', megane: 'f4r T 3 moderno', supra: '2jz L 5 seis', gtr: 'rb L 5 seis', dos: 'cit2 L 1 boxer', mini: 'seriea T 2 v16', esca: 'vwaire R 1 boxer', cuatro: 'ren4 L 1 v16', l1400: 'fiat1400 L 3 v16', ds: 'citds L 3 v16' };
-const HUECO = { s600: 1, corsa: 2, golf: 2, saxo: 2, s124: 3, r5: 2, mx5: 3, p205: 3, clio: 3, leon: 3, civic: 3, v850: 4, m190: 4, sti: 4, i30n: 3, m5: 5, m3: 4, quattro: 4, rs4: 5, a45: 3, focus: 3, evo: 3, delta: 3, escort: 4, yaris: 3, m2: 5, rs3: 4, megane: 3, supra: 5, gtr: 5, dos: 1, mini: 1, esca: 1, cuatro: 2, l1400: 3, ds: 3 };
+const TIPOS = { s600: 'fiat100 R 1 v16', corsa: 'gm1 T 2 moderno', golf: 'ea827 T 2 v16', saxo: 'tu T 2 moderno', s124: 'biarbol L 3 v16', r5: 'cleon L 2 turbo', mx5: 'mazdab L 3 v16', p205: 'xu T 3 v16', clio: 'f7r T 3 v16', leon: '18t T 3 turbo', vento: 'vr6 T 4 vr', a3: 'tfsi T 3 turbo', civic: 'k T 3 v16', v850: 'volvo5 T 4 turbo', m190: 'm102 L 3 v16', sti: 'ej L 4 boxer', i30n: 'theta T 3 moderno', m5: 's62 L 5 vr', m3: 's14 L 3 v16', quattro: 'audi5 L 4 turbo', rs4: 'v6bi L 5 vr', a45: 'm133 T 3 moderno', focus: 'eco T 3 moderno', evo: '4g63 T 3 turbo', delta: 'biarbolt T 3 turbo', escort: 'yb L 3 turbo', yaris: 'g16 T 3 moderno', m2: 'n55 L 5 seis', rs3: 'audi5t T 4 moderno', megane: 'f4r T 3 moderno', supra: '2jz L 5 seis', gtr: 'rb L 5 seis', dos: 'cit2 L 1 boxer', mini: 'seriea T 2 v16', esca: 'vwaire R 1 boxer', cuatro: 'ren4 L 1 v16', l1400: 'fiat1400 L 3 v16', ds: 'citds L 3 v16' };
+const HUECO = { s600: 1, corsa: 2, golf: 2, saxo: 2, s124: 3, r5: 2, mx5: 3, p205: 3, clio: 3, leon: 3, vento: 4, a3: 4, civic: 3, v850: 4, m190: 4, sti: 4, i30n: 3, m5: 5, m3: 4, quattro: 4, rs4: 5, a45: 3, focus: 3, evo: 3, delta: 3, escort: 4, yaris: 3, m2: 5, rs3: 4, megane: 3, supra: 5, gtr: 5, dos: 1, mini: 1, esca: 1, cuatro: 2, l1400: 3, ds: 3 };
 for (const [m, t] of Object.entries(TIPOS)) { const [f, p, z, i] = t.split(' '), C = COCHES[m]; MOTORES[m] = { n: `Motor de ${C.n}`, de: `${C.m} ${C.n}`, cv: C.cv, rl: C.rl, f, p, z: +z, i, v: redondo(Math.max(1400 * C.k, 400 + C.cv * 10)) }; }
 // Sueltos, de coches que no se conducen
 const SUELTOS = {
   x903: ['903 de 52 cv', 'SEAT 850 Sport', 52, 6300, 'fiat100 R 1 v16'], x127: ['903 de 47 cv', 'SEAT 127', 47, 6000, 'fiat100 R 1 v16'],
+  x112: ['1.0 de 70 cv', 'Autobianchi A112 Abarth', 70, 6600, 'fiat100 R 1 v16'],
   xne: ['2.0 de 8 válvulas', 'Opel Kadett', 115, 5800, 'gm2 T 3 v16'], xxe: ['2.0 16V C20XE', 'Opel Kadett GSi 16V', 150, 6700, 'gm2 T 3 v16'], xlet: ['2.0 Turbo C20LET', 'Opel Calibra Turbo', 204, 6300, 'gm2 T 3 turbo'],
   xmi: ['1.9 16V Mi16', 'Peugeot 405 Mi16', 160, 7000, 'xu T 3 v16'], xgti6: ['2.0 16V GTI-6', 'Peugeot 306 GTI-6', 167, 7200, 'xu T 3 v16'],
   xkr: ['1.8 16V', 'Volkswagen Golf GTI 16V', 139, 6900, 'ea827 T 2 v16'], xg60: ['1.8 G60 con compresor', 'Volkswagen Corrado', 160, 6200, 'ea827 T 2 turbo'], x18t: ['1.8 Turbo de 20 válvulas', 'Volkswagen Golf IV GTI', 150, 6500, '18t T 3 turbo'], xvr6: ['2.8 VR6', 'Volkswagen Golf VR6', 174, 6500, 'vr6 T 4 vr'], xr32: ['3.2 VR6', 'Volkswagen Golf R32', 241, 6700, 'vr6 T 4 vr'],
   x131: ['2000 biárbol', 'SEAT 131', 114, 6200, 'biarbol L 3 v16'], xab: ['2.0 16V Abarth', 'Fiat 131 Abarth', 140, 7000, 'biarbol L 3 v16'], xr5t: ['1.4 Turbo de 160 cv', 'Renault 5 Turbo', 160, 6600, 'cleon L 2 turbo'],
   xbp: ['1.8 de MX-5', 'Mazda MX-5 1.8', 131, 7000, 'mazdab L 3 v16'], xf20: ['2.0 VTEC', 'Honda S2000', 240, 8900, 'hf L 3 v16'], xk20: ['2.0 K20A', 'Honda Integra Type R', 220, 8400, 'k T 3 v16'], xf4r: ['2.0 16V', 'Renault Clio RS', 172, 6800, 'f4r T 3 v16'],
-  xs50: ['3.0 seis en línea', 'BMW M3 E36', 286, 7200, 's50 L 5 seis'], xm25: ['2.5 16V', 'Mercedes 190 E 2.5-16', 204, 7200, 'm102 L 3 v16'], xm32: ['3.2 seis en línea', 'Mercedes E 320', 220, 6200, 'm104 L 5 seis'], xej: ['2.5 bóxer Turbo', 'Subaru Impreza 2.5', 300, 6800, 'ej L 4 boxer']
+  xs50: ['3.0 seis en línea', 'BMW M3 E36', 286, 7200, 's50 L 5 seis'], xm25: ['2.5 16V', 'Mercedes 190 E 2.5-16', 204, 7200, 'm102 L 3 v16'], xm32: ['3.2 seis en línea', 'Mercedes E 320', 220, 6200, 'm104 L 5 seis'], xej: ['2.5 bóxer Turbo', 'Subaru Impreza 2.5', 300, 6800, 'ej L 4 boxer'], x22b: ['2.2 bóxer Turbo', 'Subaru Impreza 22B', 280, 7000, 'ej L 4 boxer'], x204: ['2.0 bóxer Turbo', 'Subaru Impreza S204', 320, 7500, 'ej L 4 boxer'],
+  // Para coches serios
+  xsr20: ['2.0 Turbo SR20DET', 'Nissan Silvia S15', 250, 7000, 'sr L 3 turbo'], x4b11: ['2.0 Turbo 4B11', 'Mitsubishi Lancer Evo X', 295, 7000, '4b11 T 3 turbo'], x888: ['2.0 TSI', 'Volkswagen Golf R', 300, 6600, 'ea888 T 3 moderno'], xk20c: ['2.0 Turbo K20C', 'Honda Civic Type R FK8', 320, 7000, 'k20c T 3 moderno'], xm139: ['2.0 Turbo M139', 'Mercedes-AMG A 45 S', 421, 7200, 'm139 T 3 moderno'],
+  xb58: ['3.0 seis Turbo B58', 'Toyota GR Supra', 340, 6500, 'b58 L 5 seis'], xs54: ['3.2 seis S54', 'BMW M3 E46', 343, 7900, 's54 L 5 seis'], xs65: ['4.0 V8 S65', 'BMW M3 E92', 420, 8300, 's65 L 5 vr'], xs85: ['5.0 V10 S85', 'BMW M5 E60', 507, 8250, 's85 L 5 vr'], xv8a: ['4.2 V8 FSI', 'Audi RS 4 B7', 420, 8250, 'v8fsi L 5 vr'], xls: ['6.2 V8 LS3', 'Chevrolet Camaro SS', 432, 6600, 'ls L 5 vr'], xvr38: ['3.8 V6 biturbo', 'Nissan GT-R R35', 485, 7000, 'vr38 L 5 vr']
 };
 for (const [id, [n, de, cv, rl, t]] of Object.entries(SUELTOS)) { const [f, p, z, i] = t.split(' '); MOTORES[id] = { n, de, cv, rl, f, p, z: +z, i, x: 1, v: redondo(500 + cv * 11) }; }
 // Mezclas que se han hecho de verdad. d: entra directo · a: con adaptación
@@ -34,6 +38,7 @@ const CASOS = {
   s600: { x903: 'd Misma familia: es el apaño de toda la vida', x127: 'd Misma familia: con la campana del 600 entra' },
   corsa: { xne: 'a Hay soportes hechos para meterlo', xxe: 'a El clásico: hay soportes hechos, y pide refuerzos', xlet: 'a Cabe con los soportes del 16V, pero es una bestia' },
   golf: { xkr: 'd Misma familia, con más válvulas', xg60: 'd Misma familia, con compresor', x18t: 'a Se hace mucho: soportes, cambio y electrónica', leon: 'a Es un 1.8 Turbo: soportes, cambio y electrónica', xvr6: 'a Muy justo, pero hay soportes', xr32: 'a Muy justo, y pesa en el morro' },
+  vento: { x18t: 'a Se hace mucho: soportes, cambio y electrónica', leon: 'a Es un 1.8 Turbo: soportes, cambio y electrónica' }, a3: { xr32: 'd De fábrica hubo un A3 con motor VR6', rs3: 'a El RS 3 lleva cinco cilindros, así que sitio hay', x888: 'a Su sucesor: soportes y electrónica' },
   saxo: { xgti6: 'a Cabe apretado, con soportes a medida', xmi: 'a Cabe apretado, con soportes a medida' },
   p205: { xmi: 'd Misma familia: la mejora más conocida', xgti6: 'a Misma familia, con otra electrónica' },
   s124: { x131: 'd Mismo biárbol, más grande', xab: 'a Mismo bloque, pero la culata pide sitio' },
@@ -87,10 +92,15 @@ const RETOS = [
 function miraRetos() { const i = RETOS.findIndex((r, k) => !J.retos.includes(k) && r.ok()); if (i < 0) return null; J.retos.push(i); J.din += RETOS[i].e; daFama(RETOS[i].f); return RETOS[i]; }
 
 /* ---------- piezas sueltas ---------- */
+// Motores que ya te vende la gente, según tu fama
+const topeCv = () => [210, 260, 360, 999][J.tope], pedible = o => MOT(o).x ? MOT(o).cv <= topeCv() : COCHES[o].g <= J.tope, gamaMotor = o => MOT(o).x ? [210, 260, 360, 999].findIndex(t => MOT(o).cv <= t) : COCHES[o].g;
+const precioEncargo = o => redondo(MOT(o).v * 1.1);
+// Cada carrera, duelo o chapuza acerca los encargos. Con el almacén lleno, esperan
+function llegaPedido() { let r = ''; J.pedidos.forEach(p => { if (p.f > 0) p.f--; }); for (const p of [...J.pedidos]) if (!p.f && J.piezas.length < garaje().piezas) { J.piezas.push({ t: 'motor', m: p.m, v: p.v, rota: false, vista: true }); J.pedidos.splice(J.pedidos.indexOf(p), 1); r = p.m; } return r; }
 const precioEstante = z => redondo((z.t === 'motor' ? MOT(z.m).v : costeNueva({ m: z.m }, z.t)) * (.22 + z.v * .0045));
 function piezaSuelta(quiere) {
-  if (quiere) { const c = uno(J.coches.filter(c => !COCHES[c.m].leg)); if (c) { const l = Object.keys(MOTORES).filter(o => o !== c.m && !COCHES[o]?.leg && encaja(c.m, o).r !== 'no' && MOT(o).cv > COCHES[c.m].cv && (MOT(o).x || COCHES[o].g <= J.tope)); if (l.length) return { t: 'motor', m: uno(l), v: Math.round(55 + azar() * 35), rota: false, vista: true }; } }
-  if (azar() < .5) { const l = Object.keys(MOTORES).filter(o => MOT(o).x && MOT(o).cv < [170, 230, 320, 999][J.tope]); return { t: 'motor', m: uno(l), v: Math.round(50 + azar() * 40), rota: false, vista: true }; }
+  if (quiere) { const c = uno(J.coches.filter(c => !COCHES[c.m].leg)); if (c) { const l = Object.keys(MOTORES).filter(o => o !== c.m && !COCHES[o]?.leg && encaja(c.m, o).r !== 'no' && MOT(o).cv > COCHES[c.m].cv && pedible(o)); if (l.length) return { t: 'motor', m: uno(l), v: Math.round(55 + azar() * 35), rota: false, vista: true }; } }
+  if (azar() < .5) { const l = Object.keys(MOTORES).filter(o => MOT(o).x && pedible(o)); return { t: 'motor', m: uno(l), v: Math.round(50 + azar() * 40), rota: false, vista: true }; }
   return { t: uno(['frenos', 'ruedas', 'suspension', 'ruedas']), m: uno(NORMALES.filter(m => COCHES[m].g <= J.tope + 1 && m !== 's600')), v: Math.round(60 + azar() * 35), rota: false, vista: true };
 }
 function renueva(todo) { if (todo || !J.estante?.length) J.estante = [piezaSuelta(1), piezaSuelta(1), piezaSuelta(0), piezaSuelta(0)]; else { const i = Math.floor(azar() * 4); J.estante[i] = piezaSuelta(azar() < .6); } }
