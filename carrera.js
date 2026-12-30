@@ -20,7 +20,7 @@ ${R ? `<div class="kart" id="kr" style="top:${212 - esc * .3654}px;width:${esc}p
   const el = Object.fromEntries(['l1', 'l2', 'cb', 'l5', 'meta', 'kr', 'ky', 'pr', 'py', 'dif', 'agu', 'gm', 'gk', 'te', 'dice', 'bc', 'bn', 'luz'].map(k => [k, $('#' + k)])), rY = el.ky.querySelectorAll('.gira'), rR = el.kr?.querySelectorAll('.gira') || [], lz = el.luz.children;
   let fase = 'luces', reloj = -1.1, verde = 2.6 + azar() * 1.2, enc = -1, sale = null, nula = false, nitro = false, fin = null, finR = null, final = 0, dt0 = 0, msg = 0, salR = R ? .18 + (1 - R.hab) * .45 + azar() * .12 : 0, perf = 0;
   const X0 = () => VW * .3, dice = (t, c = '#efe7d9') => { el.dice.textContent = t; el.dice.style.color = c; msg = 1.1; };
-  motorOn(f.cv); let c3 = null; if (hay3()) { $('#esc').classList.remove('con3d'); V3.carrera($('[data-v3c]'), d3(c), R && (R.g ? d3(R.g) : { m: R.c, col: R.col, ox: 8, ll: FORMAS[R.c].ll, sem: 5 })).then(x => c3 = x).catch(e => console.warn('3D', e)); }
+  motorOn(c); let c3 = null; if (hay3()) { $('#esc').classList.remove('con3d'); V3.carrera($('[data-v3c]'), d3(c), R && (R.g ? d3(R.g) : { m: R.c, col: R.col, ox: 8, ll: FORMAS[R.c].ll, sem: 5 })).then(x => c3 = x).catch(e => console.warn('3D', e)); }
   const llama = () => { if (c3) return c3.llama(); const h = document.createElement('i'); h.className = 'lla'; h.style.left = (260 - FORMAS[c.m].L * 50) * esc / 520 + 'px'; h.style.top = (190 - FORMAS[c.m].cl * 100 - 5) * esc / 520 + 'px'; el.ky.append(h); setTimeout(() => h.remove(), 260); };
   const pulsa = () => {
     if (fase === 'luces') { if (reloj < 0) return; if (!nula) { nula = true; SON.mal(); dice('Salida nula: medio segundo más', '#ff9d72'); el.bc.textContent = 'Espera'; } return; }
