@@ -1,5 +1,5 @@
 // Editor de estilo: color, decoración, llantas, altura, luces y alerón, con el coche delante.
-let ES = null; const PEST = [['color', 'Color'], ['deco', 'Decoración'], ['llantas', 'Llantas'], ['altura', 'Suspensión'], ['luces', 'Luces'], ['aleron', 'Alerón']];
+let ES = null, vuelve = ''; const deCon = () => { const v = vuelve; vuelve = ''; return v || 'taller'; }; const PEST = [['color', 'Color'], ['deco', 'Decoración'], ['llantas', 'Llantas'], ['altura', 'Suspensión'], ['luces', 'Luces'], ['aleron', 'Alerón']];
 const CAMES = { color: { az: .62, el: .16, d: 7.4, ancho: 11.4 }, deco: { az: .30, el: .12, d: 7.4, ancho: 12.2 }, llantas: { az: .22, el: .08, d: 6.6, ancho: 12 }, altura: { az: .06, el: .05, d: 7, ancho: 12.4 }, luces: { az: .92, el: .13, d: 7, ancho: 10.4 }, aleron: { az: -.92, el: .20, d: 7, ancho: 10.4 } };
 const esCoche = () => ({ ...coche(), col: ES.col, deco: ES.t ? { t: ES.t, c: ES.c2 } : null, look: ES.look, ox: ES.pin ? 0 : coche().ox });
 const esVista = () => ({ sala: 'garaje', coches: [d3(esCoche(), { luces: ES.tab === 'luces' })], cam: { y: .62, dx: .085, dy: .05, ...CAMES[ES.tab] }, clave: 'es-' + ES.tab });
@@ -21,8 +21,7 @@ function panES() {
   if (COCHES[c.m].leg) h += '<div class="s">Es un histórico: cada cambio le quita originalidad.</div>'; const p = $('#esp'), y = p.scrollTop, k0 = p.dataset.k; p.innerHTML = h; p.dataset.k = ES.tab; p.scrollTop = k0 === ES.tab ? y : 0; const co = esCoste(), b = $('#esb'); b.disabled = !co || J.din < co; b.innerHTML = co ? `Aplicar, ${eur(co)}` : 'Sin cambios';
 }
 Object.assign(ACC, {
-  chapa: () => { ES = null; sel = null; ir('estilo'); }, esdeja: () => { ES = null; ir('taller'); }, espest: v => { ES.tab = v; vEstilo(); },
+  chapa: () => { ES = null; vuelve = ''; sel = null; ir('estilo'); }, esdeja: () => { ES = null; ir(deCon()); }, espest: v => { ES.tab = v; vEstilo(); },
   es: v => { const i = v.indexOf('|'), k = v.slice(0, i), x = v.slice(i + 1); if (k === 'pin') ES.pin = !!x; else if (['col', 't', 'c2'].includes(k)) ES[k] = x; else if (x) ES.look[k] = x; else delete ES.look[k]; if (k === 'll' && !x) delete ES.look.llc; if (esPinta() && coche().ox > 5 && k !== 'pin' && ['col', 't', 'c2', 'fin'].includes(k)) ES.pin = true; SON.toque(); if (hay3() && $('#esc').classList.contains('con3d')) { panES(); const h = $('#esc [data-v3]'); h.dataset.ya = 1; V3.monta(h, esVista()); } else vEstilo(); },
-  esaplica: () => { const c = coche(), co = esCoste(); if (!co || J.din < co) return; const pi = esPinta(), fin = () => { if (!paga(co)) return ir('taller'); if (pi) { c.ox = 0; c.col = ES.col; if (ES.t) c.deco = { t: ES.t, c: ES.c2 }; else delete c.deco; SON.spray(); experiencia(1); } if (Object.keys(ES.look).length) c.look = { ...ES.look }; else delete c.look; ES = null; ir('taller'); avisa(pi ? 'Recién pintado y a tu gusto' : 'Hecho. Ahora sí es tuyo'); premia(); }; if (pi && c.ox > 5) minijuego('lija', '', fin); else fin(); }
+  esaplica: () => { const c = coche(), co = esCoste(); if (!co || J.din < co) return; const pi = esPinta(), fin = () => { if (!paga(co)) return ir('taller'); if (pi) { c.ox = 0; c.col = ES.col; if (ES.t) c.deco = { t: ES.t, c: ES.c2 }; else delete c.deco; SON.spray(); experiencia(1); } if (Object.keys(ES.look).length) c.look = { ...ES.look }; else delete c.look; ES = null; ir(deCon()); avisa(pi ? 'Recién pintado y a tu gusto' : 'Hecho. Ahora sí es tuyo'); premia(); }; if (pi && c.ox > 5) minijuego('lija', '', fin); else fin(); }
 });
-arranca();

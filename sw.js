@@ -1,8 +1,8 @@
 // Guarda el juego en el móvil para que funcione sin internet. Al publicar una versión nueva, sube este número.
-const VERSION = 'chatarra-6';
+const VERSION = 'chatarra-7';
 importScripts('formas.js', 'medidas3d.js');
 const E = ['garaje', 'taller', 'desguace', 'calle', 'calle-b', 'cuadro', 'mesa', 'rueda', 'tubos', 'motor', 'borriqueta', 'buje', 'subasta', 'duelo', 'grua', ...['v16', 'turbo', 'seis', 'boxer', 'vr', 'moderno'].map(x => 'm_' + x), ...['rafa', 'puri', 'nico', 'marques', 'trini', 'kike', 'luna', 'fermin'].map(x => 'p_' + x)], F = Object.values(FORMAS);
-const ARCHIVOS = ['./', 'estilo.css', 'datos.js', 'mezclas.js', 'formas.js', 'medidas3d.js', 'motor3d.js', 'coche.js', 'sonido.js', 'minijuegos.js', 'carrera.js', 'juego.js', 'nuevas.js', 'estilo.js', 'manifest.webmanifest', 'icono-180.png', 'icono-192.png', 'letra/saira-600.woff2', 'letra/saira-700.woff2', 'letra/saira-800.woff2',
+const ARCHIVOS = ['./', 'estilo.css', 'datos.js', 'mezclas.js', 'formas.js', 'medidas3d.js', 'motor3d.js', 'coche.js', 'sonido.js', 'minijuegos.js', 'carrera.js', 'juego.js', 'nuevas.js', 'estilo.js', 'concursos.js', 'manifest.webmanifest', 'icono-180.png', 'icono-192.png', 'letra/saira-600.woff2', 'letra/saira-700.woff2', 'letra/saira-800.woff2',
   ...E.map(e => `img/e/${e}.webp`), ...Object.keys(FORMAS).flatMap(m => [`img/c/${m}-a.webp`, `img/c/${m}-d.webp`]), ...new Set(F.flatMap(f => [`img/ll/${f.ll}.webp`, `img/d3/ll-${f.ll}.webp`, `img/d3/lm-${f.ll}.webp`, `img/d3/ln-${f.ll.split('-')[0]}.webp`])),
   ...Object.keys(MEDIDAS3).flatMap(m => MEDIDAS3[m].sin ? [m, m + '_s'] : [m]).flatMap(m => [`img/d3/${m}.bin`, ...['c', 'n', 'm'].map(x => `img/d3/${m}-${x}.webp`)]), ...['garaje', 'taller', 'desguace', 'subasta', 'duelo'].flatMap(k => [`img/d3/pano-${k}.webp`, `img/d3/luz-${k}.webp`]), 'img/d3/calle1.webp', 'img/d3/calle2.webp'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(ARCHIVOS.map(a => new Request(a, { cache: 'reload' })))).then(() => self.skipWaiting())));

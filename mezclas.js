@@ -101,7 +101,9 @@ const RETOS = [
   { n: 'Como el primer día', d: 'Un legendario andando, sin óxido y al 90 % de originalidad', f: 15, e: 5000, ok: () => J.coches.some(c => COCHES[c.m].leg && seMuestra(c)) },
   { n: 'Todo encaja', d: 'Motor de otro coche con la fiabilidad al 95 % o más', f: 8, e: 1200, ok: () => J.coches.some(c => c.anda && mezclado(c) && fiable(c) >= 95) },
   { n: 'Frankenstein', d: 'Un coche que ande con piezas de otros en 4 sitios', f: 12, e: 2500, ok: () => J.coches.some(c => c.anda && piezasDeOtro(c) >= 4) },
-  { n: 'A tu gusto', d: 'Un coche con llantas, suspensión, luces y alerón cambiados', f: 8, e: 900, ok: () => J.coches.some(c => c.look && (c.look.ll || c.look.llc) && c.look.alt && (c.look.faros || c.look.neon || c.look.aux) && c.look.ale) }
+  { n: 'A tu gusto', d: 'Un coche con llantas, suspensión, luces y alerón cambiados', f: 8, e: 900, ok: () => J.coches.some(c => c.look && (c.look.ll || c.look.llc) && c.look.alt && (c.look.faros || c.look.neon || c.look.aux) && c.look.ale) },
+  { n: 'De portada', d: 'Gana un concurso de estética en Nacional o Leyenda', f: 12, e: 4000, ok: () => !!J.visto.portada },
+  { n: 'Vitrina completa', d: 'Gana una copa de cada concurso', f: 14, e: 5000, ok: () => 'epof'.split('').every(k => J.copas[k] > 0) }
 ];
 function miraRetos() { const i = RETOS.findIndex((r, k) => !J.retos.includes(k) && r.ok()); if (i < 0) return null; J.retos.push(i); J.din += RETOS[i].e; daFama(RETOS[i].f); return RETOS[i]; }
 
