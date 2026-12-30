@@ -1,3 +1,4 @@
+// Versión 1.1: negocio, radio y primeros pasos
 // Guarda el juego en el móvil para que funcione sin internet. Al publicar una versión nueva, sube este número.
 const VERSION = 'chatarra-13';
 importScripts('formas.js', 'medidas3d.js');
