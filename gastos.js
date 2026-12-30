@@ -1,5 +1,5 @@
 // Gastos: cada ocho carreras o trabajos se pagan las facturas. Cuanto más tienes, más cuesta mantenerlo.
-const CADA = 8, ALQ = [20, 70, 200, 550, 1300], SUELDO = { chispas: 120, mateo: 300, abu: 600 }, LUZ = [350, 1000, 2400], TRAMIMP = [[3000, 0], [20000, .01], [100000, .03], [300000, .05], [Infinity, .08]];
+const CADA = 8, ALQ = [20, 70, 200, 550, 1300], SUELDO = { chispas: 120, mateo: 300, abu: 600 }, LUZ = [350, 1000, 2400], TRAMIMP = [[3000, 0], [20000, .01], [100000, .03], [300000, .04], [Infinity, .05]];
 function impuestos(d) { let s = 0, a = 0; for (const [h, t] of TRAMIMP) { if (d > a) s += (Math.min(d, h) - a) * t; a = h; } return s; }
 function facturas() {
   const cs = [...J.coches.filter(c => !c.cli), ...(J.con?.v.map(x => x.c) || [])], n = cs.length, me = Object.keys(J.mec), l = [[`Alquiler y luz: ${garaje().n.toLowerCase()}`, ALQ[J.gar]]];
