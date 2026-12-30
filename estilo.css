@@ -79,3 +79,4 @@ input{width:100%;height:50px;background:#0d0a08;border:1px solid #6d6359;border-
 .lla{position:absolute;width:46px;height:16px;margin:-8px 0 0 -44px;border-radius:50% 30% 30% 50%;background:radial-gradient(ellipse at 90% 50%,#fff 0 12%,#ffd27a 30%,#ff6a1a99 60%,#ff3a0000 100%);animation:lla .25s ease-out forwards;pointer-events:none}@keyframes lla{from{transform:scaleX(.3);transform-origin:100% 50%}to{transform:scaleX(1.3);transform-origin:100% 50%;opacity:0}}
 @media (prefers-reduced-motion:reduce){.grua .cuelga,.lla{animation:none}}
 .op>img+div{flex:1 1 0;min-width:0}
+.v3c{overflow:hidden;z-index:-1}.c3{position:absolute;inset:0;width:100%;height:100%;display:block}.con3d>.fo,.con3d>.d2,.con3d>.car.d2>.coche{display:none}.con3d>.car.d2{display:block;left:0!important;width:100%!important;bottom:0!important;top:0;transform:none;animation:none;pointer-events:none}.con3d>.car.d2 .pun{pointer-events:auto}
